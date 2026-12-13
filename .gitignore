@@ -1,0 +1,28 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Node Dependencies
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Python Virtual Environment & Cache
+.venv/
+**/__pycache__/
+*.pyc
+
+# Local Runtime Data
+server/scratch/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db

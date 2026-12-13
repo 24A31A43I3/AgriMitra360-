@@ -1,0 +1,587 @@
+    <!-- MODALS & DRAWERS -->
+    <!-- ========================================================================= -->
+
+    <!-- 1. LIVE CAMERA CAPTURE VIEWFINDER MODAL -->
+    <div id="camera-capture-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl flex flex-col border border-secondary/40 relative">
+            <!-- Modal Header -->
+            <div class="p-4 bg-surface border-b border-surface-variant flex justify-between items-center z-10">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
+                    <h3 class="text-base sm:text-lg font-bold text-primary">Live Field Camera Scanner</h3>
+                </div>
+                <button id="camera-modal-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface hover:opacity-80 transition-opacity">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Video Viewfinder Frame -->
+            <div class="relative w-full aspect-square sm:aspect-[4/3] bg-black overflow-hidden flex items-center justify-center">
+                <video id="camera-video-feed" autoplay playsinline class="w-full h-full object-cover"></video>
+                <canvas id="camera-snapshot-canvas" class="hidden"></canvas>
+
+                <!-- Scanner Laser & HUD Reticle -->
+                <div class="absolute inset-8 sm:inset-12 border-2 border-dashed border-secondary/60 rounded-2xl pointer-events-none flex flex-col justify-between p-3">
+                    <div class="flex justify-between">
+                        <div class="w-5 h-5 border-t-4 border-l-4 border-secondary rounded-tl"></div>
+                        <div class="w-5 h-5 border-t-4 border-r-4 border-secondary rounded-tr"></div>
+                    </div>
+                    <div class="scanner-laser"></div>
+                    <div class="flex justify-between">
+                        <div class="w-5 h-5 border-b-4 border-l-4 border-secondary rounded-bl"></div>
+                        <div class="w-5 h-5 border-b-4 border-r-4 border-secondary rounded-br"></div>
+                    </div>
+                </div>
+
+                <!-- Flash Overlay Effect -->
+                <div id="camera-flash-overlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+                <!-- Help Badge -->
+                <div class="absolute bottom-3 inset-x-0 flex justify-center pointer-events-none">
+                    <span class="bg-black/70 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                        Center diseased leaf within brackets
+                    </span>
+                </div>
+            </div>
+
+            <!-- Camera Control Bar -->
+            <div class="p-4 bg-surface flex items-center justify-around gap-4 border-t border-surface-variant">
+                <!-- Flip / Switch Camera Button -->
+                <button id="camera-switch-btn" type="button" class="p-3 rounded-full bg-surface-container hover:bg-surface-variant text-primary flex items-center justify-center transition-all active:scale-90" title="Switch Camera">
+                    <span class="material-symbols-outlined text-[24px]">flip_camera_ios</span>
+                </button>
+
+                <!-- Shutter Trigger Button (Big Circular Ring) -->
+                <button id="camera-shutter-btn" type="button" class="w-16 h-16 rounded-full bg-primary hover:bg-primary-container text-on-primary ring-4 ring-primary/30 flex items-center justify-center shadow-lg active:scale-90 transition-all">
+                    <span class="material-symbols-outlined text-[32px]">camera</span>
+                </button>
+
+                <!-- Gallery Fallback -->
+                <button id="camera-gallery-btn" type="button" class="p-3 rounded-full bg-surface-container hover:bg-surface-variant text-primary flex items-center justify-center transition-all active:scale-90" title="Upload from Device">
+                    <span class="material-symbols-outlined text-[24px]">photo_library</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. AI FARMING DOCTOR & CHATBOT INTERACTIVE MODAL -->
+    <div id="ai-chatbot-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 border border-secondary/40 max-h-[90vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center pb-2 border-b border-surface-variant">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-xs shrink-0">
+                        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">psychology</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-primary">AgriMitra AI Doctor & Assistant</h3>
+                        <span class="text-[11px] text-secondary font-bold">Voice & Text Agronomic Intelligence</span>
+                    </div>
+                </div>
+                <button id="ai-chatbot-modal-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface hover:opacity-80">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Waveform Visualizer (Active during recording/speaking) -->
+            <div id="voice-wave-container" class="h-12 bg-surface-container/60 rounded-2xl flex items-center justify-center gap-2 px-6">
+                <div class="w-1.5 h-4 bg-secondary rounded-full wave-bar"></div>
+                <div class="w-1.5 h-8 bg-primary rounded-full wave-bar"></div>
+                <div class="w-1.5 h-10 bg-secondary rounded-full wave-bar"></div>
+                <div class="w-1.5 h-6 bg-primary rounded-full wave-bar"></div>
+                <div class="w-1.5 h-9 bg-secondary rounded-full wave-bar"></div>
+                <div class="w-1.5 h-4 bg-primary rounded-full wave-bar"></div>
+            </div>
+
+            <!-- Interactive Chat Feed Stream -->
+            <div id="ai-chat-dialogue-stream" class="flex-1 overflow-y-auto space-y-3 p-3 bg-surface rounded-2xl border border-surface-variant max-h-64 sm:max-h-80 text-xs">
+                <!-- Bot Welcome Bubble -->
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 font-bold text-[10px]">AI</div>
+                    <div class="p-3 bg-surface-container rounded-2xl rounded-tl-none space-y-1 text-primary max-w-[85%]">
+                        <p class="font-bold text-secondary">AgriMitra AI Doctor</p>
+                        <p>Hello! I am connected with your agronomic database (30+ crops, 40+ disease pathologies). Ask me anything about crop diseases, fertilizers, soil pH, or start an agri quiz! 🌱</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestion Quick Chips -->
+            <div class="space-y-1.5">
+                <span class="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider block">Quick Farmer Inquiries:</span>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" class="voice-chip-prompt px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-[11px] font-bold text-primary whitespace-nowrap" data-prompt="What is the recommended NPK ratio and soil pH for Cotton?">🌾 Cotton NPK & Soil</button>
+                    <button type="button" class="voice-chip-prompt px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-[11px] font-bold text-primary whitespace-nowrap" data-prompt="How to treat Rice Blast?">🩺 Treat Rice Blast</button>
+                    <button type="button" class="voice-chip-prompt px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-[11px] font-bold text-primary whitespace-nowrap" data-prompt="Start farming quiz">🎮 Start Agri Quiz</button>
+                    <button type="button" class="voice-chip-prompt px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-[11px] font-bold text-primary whitespace-nowrap" data-prompt="Tell me a botanical fun fact">💡 Botanical Fact</button>
+                </div>
+            </div>
+
+            <!-- Message Input & Voice Bar -->
+            <div class="flex items-center gap-2 pt-1">
+                <div class="flex-1 flex items-center gap-2 border-2 border-secondary/30 focus-within:border-secondary rounded-2xl px-3.5 py-2 bg-surface">
+                    <input id="ai-chat-text-input" type="text" placeholder="Type or ask your farming question..." class="w-full bg-transparent text-xs sm:text-sm text-primary font-medium border-none focus:ring-0 outline-none"/>
+                </div>
+                <!-- Mic / Voice Input Trigger -->
+                <button id="ai-chat-mic-btn" type="button" class="w-11 h-11 rounded-2xl bg-secondary-container hover:bg-secondary text-on-secondary-container hover:text-on-secondary flex items-center justify-center transition-all active:scale-95 shrink-0" title="Speak Question">
+                    <span class="material-symbols-outlined text-[22px]">mic</span>
+                </button>
+                <!-- Send Text Trigger -->
+                <button id="ai-chat-send-btn" type="button" class="w-11 h-11 rounded-2xl bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center transition-all active:scale-95 shrink-0" title="Send Message">
+                    <span class="material-symbols-outlined text-[20px]">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Shopping Cart Drawer -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 flex justify-end modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl flex flex-col drawer-slide translate-x-full">
+            <div class="p-5 border-b border-surface-container flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">shopping_bag</span>
+                    <h3 class="text-xl font-bold text-primary" data-i18n="cart">Shopping Cart</h3>
+                </div>
+                <button id="cart-close-btn" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div id="cart-items-list" class="flex-1 p-5 overflow-y-auto space-y-3">
+                <!-- Cart items rendered via app.js -->
+            </div>
+
+            <div class="p-5 border-t border-surface-container bg-surface space-y-2.5">
+                <div class="flex justify-between text-xs text-on-surface-variant">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal-text" class="font-bold text-primary">₹0</span>
+                </div>
+                <div class="flex justify-between text-xs text-secondary font-semibold">
+                    <span>Product Discounts Saved:</span>
+                    <span id="cart-discount-text">-₹0</span>
+                </div>
+                <div class="flex justify-between text-xs text-on-surface-variant">
+                    <span>Delivery (Free over ₹999):</span>
+                    <span id="cart-delivery-text" class="font-bold text-primary">₹0</span>
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-primary pt-1 border-t border-surface-variant">
+                    <span>Final Payable:</span>
+                    <span id="cart-total-text">₹0</span>
+                </div>
+                <button id="cart-checkout-btn" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-3.5 rounded-full shadow-md active:scale-95 transition-all uppercase tracking-wider" data-i18n="checkout">
+                    PROCEED TO CHECKOUT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Checkout Modal (Address + COD / UPI / Razorpay Test Mode) -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                <h3 class="text-lg sm:text-xl font-extrabold text-primary">AgriMarketplace Checkout</h3>
+                <button id="checkout-cancel-btn" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">Customer Name *</label>
+                    <input id="chk-name" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="Full Name"/>
+                </div>
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">Mobile Number *</label>
+                    <input id="chk-mobile" type="tel" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="10-digit Mobile"/>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="font-bold text-on-surface-variant block mb-1">Full Address (House / Landmark) *</label>
+                    <input id="chk-address" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="Door No, Street, Landmark"/>
+                </div>
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">Village / Town *</label>
+                    <input id="chk-village" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="Village"/>
+                </div>
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">District *</label>
+                    <input id="chk-district" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="District"/>
+                </div>
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">State *</label>
+                    <input id="chk-state" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="State"/>
+                </div>
+                <div>
+                    <label class="font-bold text-on-surface-variant block mb-1">PIN Code (6 digits) *</label>
+                    <input id="chk-pincode" type="text" maxlength="6" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 font-semibold text-primary" placeholder="533001"/>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <span class="text-xs uppercase text-on-surface-variant font-bold block">Payment Option</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <label class="flex items-center gap-2 p-3 bg-surface rounded-xl border border-surface-variant cursor-pointer text-xs font-bold text-primary">
+                        <input type="radio" name="payment-method" value="COD" checked class="text-secondary focus:ring-secondary"/>
+                        <span>Cash on Delivery</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 bg-surface rounded-xl border border-surface-variant cursor-pointer text-xs font-bold text-primary">
+                        <input type="radio" name="payment-method" value="UPI" class="text-secondary focus:ring-secondary"/>
+                        <span>UPI Payment</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 bg-surface rounded-xl border border-surface-variant cursor-pointer text-xs font-bold text-primary">
+                        <input type="radio" name="payment-method" value="RAZORPAY" class="text-secondary focus:ring-secondary"/>
+                        <span>Razorpay (Test Mode)</span>
+                    </label>
+                </div>
+                <div id="chk-upi-box" class="hidden p-3 bg-secondary-container/20 rounded-xl border border-secondary/30 space-y-1.5">
+                    <label class="text-[11px] font-bold text-primary block">Enter UPI Transaction Reference / UTR (e.g. UPI4829103)</label>
+                    <input id="chk-upi-ref" type="text" class="w-full bg-surface border border-outline-variant/50 rounded-xl px-3 py-2 text-xs font-bold text-primary" placeholder="UPI Reference ID"/>
+                </div>
+            </div>
+
+            <div id="chk-order-summary" class="p-3.5 bg-surface rounded-2xl border border-surface-variant space-y-1.5 text-xs">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="flex items-center justify-between font-extrabold text-base sm:text-lg text-primary pt-2 border-t border-surface-container">
+                <span>Total Payable:</span>
+                <span id="checkout-modal-amount">₹0</span>
+            </div>
+
+            <button id="checkout-confirm-btn" type="button" class="w-full bg-secondary hover:bg-secondary/90 text-on-secondary font-bold py-3.5 rounded-full shadow-md transition-all active:scale-95">
+                Place Verified Order
+            </button>
+        </div>
+    </div>
+
+    <!-- 3B. Product Detail Modal -->
+    <div id="mkt-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-4xl rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-5 relative">
+            <button id="mkt-detail-close" type="button" class="sticky top-0 float-right w-9 h-9 rounded-full bg-surface-variant flex items-center justify-center text-primary z-10">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+            <div id="mkt-detail-body" class="space-y-5"></div>
+        </div>
+    </div>
+
+    <!-- 3C. Product Comparison Modal -->
+    <div id="mkt-compare-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-4xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                <h3 class="text-lg font-extrabold text-primary">Product Comparison</h3>
+                <button id="mkt-compare-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div id="mkt-compare-body" class="overflow-x-auto"></div>
+        </div>
+    </div>
+
+    <!-- 3D. Wishlist Modal -->
+    <div id="mkt-wishlist-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-2xl rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                <h3 class="text-lg font-extrabold text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined text-error">favorite</span>
+                    <span>Saved Wishlist</span>
+                </h3>
+                <button id="mkt-wishlist-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div id="mkt-wishlist-body" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 3E. Order History & 7-Stage Tracking Modal -->
+    <div id="mkt-orders-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-3xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                <h3 class="text-lg font-extrabold text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">local_shipping</span>
+                    <span>My Orders &amp; Live Tracking</span>
+                </h3>
+                <button id="mkt-orders-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div id="mkt-orders-body" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- 3F. Smart Marketplace AI Shopping Assistant Modal -->
+    <div id="mkt-assistant-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-2xl rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">smart_toy</span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-primary">AgriMarketplace AI Assistant</h3>
+                </div>
+                <button id="mkt-assistant-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" class="mkt-ai-chip px-3 py-1.5 rounded-full bg-surface-container text-[11px] font-bold text-primary whitespace-nowrap" data-q="Show me drip irrigation kits.">Show me drip irrigation kits</button>
+                <button type="button" class="mkt-ai-chip px-3 py-1.5 rounded-full bg-surface-container text-[11px] font-bold text-primary whitespace-nowrap" data-q="Find organic fertilizers.">Find organic fertilizers</button>
+                <button type="button" class="mkt-ai-chip px-3 py-1.5 rounded-full bg-surface-container text-[11px] font-bold text-primary whitespace-nowrap" data-q="Compare these three seed products.">Compare seed products</button>
+                <button type="button" class="mkt-ai-chip px-3 py-1.5 rounded-full bg-surface-container text-[11px] font-bold text-primary whitespace-nowrap" data-q="Find farming equipment under ₹2,000.">Equipment under ₹2,000</button>
+            </div>
+            <div id="mkt-assistant-results" class="flex-1 overflow-y-auto space-y-3 min-h-[160px]">
+                <p class="text-xs text-on-surface-variant text-center py-8">Ask about seeds, organic fertilizers, drip irrigation, pesticides, or equipment in our verified catalog.</p>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-surface-variant">
+                <input id="mkt-assistant-input" type="text" placeholder="Ask e.g. 'Find organic fertilizers'..." class="flex-1 bg-surface border border-outline-variant/50 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-primary outline-none focus:border-secondary"/>
+                <button id="mkt-assistant-send" type="button" class="px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold">Ask</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3G. Mobile Filter Drawer -->
+    <div id="mkt-filter-drawer" class="hidden fixed inset-0 z-50 flex justify-end modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-xs h-full shadow-2xl p-5 flex flex-col justify-between overflow-y-auto space-y-4">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between border-b border-surface-variant pb-3">
+                    <h3 class="text-base font-extrabold text-primary">Filter Products</h3>
+                    <button id="mkt-filter-drawer-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+                <div id="mkt-mobile-filters-slot" class="space-y-3 text-xs">
+                    <div>
+                        <label class="font-bold text-on-surface-variant block mb-1">Max Price (₹)</label>
+                        <select id="mkt-m-price" class="w-full bg-surface rounded-xl px-3 py-2 border border-outline-variant/40 font-bold text-primary">
+                            <option value="">Any Price</option>
+                            <option value="500">Under ₹500</option>
+                            <option value="1000">Under ₹1,000</option>
+                            <option value="2000">Under ₹2,000</option>
+                            <option value="5000">Under ₹5,000</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-on-surface-variant block mb-1">Brand</label>
+                        <select id="mkt-m-brand" class="w-full bg-surface rounded-xl px-3 py-2 border border-outline-variant/40 font-bold text-primary"><option value="">All Brands</option></select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-on-surface-variant block mb-1">Crop Suitability</label>
+                        <select id="mkt-m-crop" class="w-full bg-surface rounded-xl px-3 py-2 border border-outline-variant/40 font-bold text-primary"><option value="">All Crops</option></select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-on-surface-variant block mb-1">Farming Type</label>
+                        <select id="mkt-m-organic" class="w-full bg-surface rounded-xl px-3 py-2 border border-outline-variant/40 font-bold text-primary">
+                            <option value="">Organic &amp; Conventional</option>
+                            <option value="true">Organic Only</option>
+                            <option value="false">Conventional Only</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-bold text-on-surface-variant block mb-1">Seller</label>
+                        <select id="mkt-m-seller" class="w-full bg-surface rounded-xl px-3 py-2 border border-outline-variant/40 font-bold text-primary"><option value="">All Verified Sellers</option></select>
+                    </div>
+                    <label class="flex items-center gap-2 font-bold text-primary pt-1">
+                        <input id="mkt-m-instock" type="checkbox" class="rounded text-secondary"/>
+                        <span>In Stock Only</span>
+                    </label>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-3 border-t border-surface-variant">
+                <button id="mkt-m-clear" type="button" class="flex-1 py-2.5 rounded-xl bg-surface-variant text-primary text-xs font-bold">Reset</button>
+                <button id="mkt-m-apply" type="button" class="flex-1 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Transport Booking Modal -->
+    <div id="transport-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-5">
+            <h3 class="text-xl font-bold text-primary">Book Mandi Transport</h3>
+
+            <div class="space-y-2">
+                <span class="text-xs uppercase text-on-surface-variant font-bold">Select Vehicle Type</span>
+                <div id="transport-vehicles-container" class="space-y-2">
+                    <!-- Injected via app.js -->
+                </div>
+            </div>
+
+            <div class="space-y-1 text-xs text-on-surface-variant bg-surface p-3 rounded-xl">
+                <p><strong>Pickup:</strong> Ramesh Farm, Sector 4, Karnal</p>
+                <p><strong>Destination:</strong> Karnal Anaj Mandi (Yard #4)</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="transport-cancel-btn" class="flex-1 bg-surface-variant text-on-surface font-bold py-3 rounded-full">Cancel</button>
+                <button id="transport-confirm-btn" class="flex-1 bg-secondary hover:bg-secondary/90 text-on-secondary font-bold py-3 rounded-full shadow-md">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Notifications Drawer -->
+    <div id="notif-drawer" class="hidden fixed inset-0 z-50 flex justify-end modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-md h-full shadow-2xl flex flex-col drawer-slide translate-x-full">
+            <div class="p-5 border-b border-surface-container flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">notifications</span>
+                    <h3 class="text-xl font-bold text-primary" data-i18n="notifications">Notifications</h3>
+                </div>
+                <button id="notif-close-btn" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <div id="notifications-list" class="flex-1 p-5 overflow-y-auto space-y-3">
+                <!-- Notifications injected via app.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 7. FARMER VOICE ASSISTANT LISTENING MODAL (Speech-to-Text & Action Engine) -->
+    <!-- ========================================================================= -->
+    <div id="voice-assistant-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden border border-surface-container-high text-center animate-scale-up">
+            
+            <!-- Close Button -->
+            <button id="voice-assistant-close-btn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-surface-variant hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-colors cursor-pointer" aria-label="Close">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+
+            <!-- Title & Language Indicator -->
+            <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/60 text-on-secondary-container text-xs font-bold uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+                    <span id="voice-assistant-lang-tag">Listening in Telugu / Hindi / English</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-primary" data-i18n="voiceAssistantTitle">AgriMitra Voice Assistant</h3>
+                <p class="text-xs text-on-surface-variant" data-i18n="voiceAssistantSub">Speak naturally in your language to control pump, negotiate prices, or navigate.</p>
+            </div>
+
+            <!-- Pulsating Mic & Audio Radar Visualizer -->
+            <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                <div class="voice-wave-ring"></div>
+                <div class="voice-wave-ring"></div>
+                <div class="voice-wave-ring"></div>
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary flex items-center justify-center shadow-xl relative z-10 animate-pulse">
+                    <span class="material-symbols-outlined text-[36px] text-secondary">mic</span>
+                </div>
+            </div>
+
+            <!-- Live Speech-to-Text Transcription Box -->
+            <div class="p-4 bg-surface rounded-2xl border-2 border-secondary/40 min-h-[70px] flex flex-col items-center justify-center space-y-1">
+                <span class="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">Live Transcript</span>
+                <p id="voice-transcript-text" class="text-base sm:text-lg font-extrabold text-primary text-center italic">
+                    "Listening... Speak now..."
+                </p>
+                <span id="voice-action-feedback" class="text-xs font-bold text-secondary hidden">
+                    ⚡ Executing command...
+                </span>
+            </div>
+
+            <!-- Helpful Voice Command Suggestions (Interactive Chips) -->
+            <div class="space-y-2 text-left">
+                <span class="text-[11px] uppercase font-bold text-on-surface-variant block tracking-wider text-center" data-i18n="trySaying">Try Saying:</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="voice-command-chips">
+                    <button class="voice-chip p-2.5 rounded-xl bg-surface border border-surface-variant hover:border-secondary hover:bg-secondary-container/20 text-xs font-semibold text-primary flex items-center gap-2 transition-colors cursor-pointer text-left" data-voice-cmd="Turn on pump">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">power_settings_new</span>
+                        <span>"Turn on pump" / "మోటార్ ఆన్ చేయి"</span>
+                    </button>
+                    <button class="voice-chip p-2.5 rounded-xl bg-surface border border-surface-variant hover:border-secondary hover:bg-secondary-container/20 text-xs font-semibold text-primary flex items-center gap-2 transition-colors cursor-pointer text-left" data-voice-cmd="Negotiate rice for 20 quintals">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">payments</span>
+                        <span>"Negotiate rice" / "వరి బేరం చేయి"</span>
+                    </button>
+                    <button class="voice-chip p-2.5 rounded-xl bg-surface border border-surface-variant hover:border-secondary hover:bg-secondary-container/20 text-xs font-semibold text-primary flex items-center gap-2 transition-colors cursor-pointer text-left" data-voice-cmd="Check soil moisture">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">water_drop</span>
+                        <span>"Check moisture" / "నేల తేమ ఎంత?"</span>
+                    </button>
+                    <button class="voice-chip p-2.5 rounded-xl bg-surface border border-surface-variant hover:border-secondary hover:bg-secondary-container/20 text-xs font-semibold text-primary flex items-center gap-2 transition-colors cursor-pointer text-left" data-voice-cmd="Scan crop disease">
+                        <span class="material-symbols-outlined text-[16px] text-secondary">psychology</span>
+                        <span>"Scan crop disease" / "ఆకు స్కాన్ చేయి"</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manual Control Buttons -->
+            <div class="flex gap-3 pt-1">
+                <button id="voice-assistant-stop-btn" class="flex-1 bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold py-3 rounded-full text-xs transition-colors">
+                    Stop Listening
+                </button>
+                <button id="voice-assistant-retry-btn" class="flex-1 bg-secondary hover:bg-secondary/90 text-on-secondary font-bold py-3 rounded-full text-xs shadow-md transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">refresh</span>
+                    <span>Speak Again</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Field Division Create / Edit Modal -->
+    <div id="field-editor-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+        <div class="bg-surface-container-lowest rounded-3xl p-6 w-full max-w-md card-shadow border border-surface-container-high space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="field-modal-title" class="text-lg font-extrabold text-primary">Add Land Division</h3>
+                <button id="field-modal-close" type="button" class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface hover:opacity-80">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <p id="field-modal-remaining" class="text-xs font-semibold text-secondary bg-secondary-container/40 px-3 py-2 rounded-xl">
+                Available land: 5.0 acres
+            </p>
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-on-surface-variant">Plot / Division Name *</label>
+                    <input id="field-modal-name" type="text" placeholder="e.g. Field 02 - East Plot" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-on-surface-variant">Crop *</label>
+                        <select id="field-modal-crop" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3 py-2.5 text-sm font-bold text-primary outline-none">
+                            <option value="Rice / Paddy">Rice / Paddy</option>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Maize">Maize</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Chilli">Chilli</option>
+                            <option value="Soybean">Soybean</option>
+                            <option value="Groundnut">Groundnut</option>
+                            <option value="Onion">Onion</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-on-surface-variant">Area (Acres) *</label>
+                        <input id="field-modal-acres" type="number" min="0.1" step="0.1" placeholder="e.g. 1" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3 py-2.5 text-sm font-bold text-primary outline-none"/>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-on-surface-variant">Soil Type</label>
+                        <select id="field-modal-soil" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3 py-2.5 text-sm font-bold text-primary outline-none">
+                            <option value="Alluvial Loam">Alluvial Loam</option>
+                            <option value="Black Cotton Soil">Black Cotton Soil</option>
+                            <option value="Red Sandy Loam">Red Sandy Loam</option>
+                            <option value="Clayey Wet Soil">Clayey Wet Soil</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-on-surface-variant">Growth Stage</label>
+                        <select id="field-modal-stage" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3 py-2.5 text-sm font-bold text-primary outline-none">
+                            <option value="Sowing Stage">Sowing Stage</option>
+                            <option value="Vegetative Stage">Vegetative Stage</option>
+                            <option value="Flowering Stage">Flowering Stage</option>
+                            <option value="Grain / Boll Filling">Grain / Boll Filling</option>
+                            <option value="Harvest Ready">Harvest Ready</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-on-surface-variant">When was it planted?</label>
+                        <span id="field-modal-days-preview" class="text-[11px] font-bold text-secondary">Day 1</span>
+                    </div>
+                    <input id="field-modal-planted-date" type="date" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="field-modal-cancel" type="button" class="px-4 py-2.5 rounded-full bg-surface-variant text-on-surface text-xs font-bold">Cancel</button>
+                <button id="field-modal-save" type="button" class="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold shadow-md">Save Plot</button>
+            </div>
+        </div>
+    </div>
+</body>

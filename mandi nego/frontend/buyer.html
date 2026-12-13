@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buyer Portal — Agri Mandi AI Negotiator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="/mandi-negotiator/css/styles.css" />
+</head>
+<body class="bg-[#f9faf6] text-[#1a1c19] min-h-screen">
+
+  <!-- LOGIN GATE -->
+  <div id="buyer-login-gate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 card-shadow space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-[#4f46e5] text-white flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined icon-filled text-2xl">store</span>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-xl text-[#012d1d]">Buyer Portal</h1>
+          <p class="text-xs text-[#414942]">Login with Email, Username, or Mobile Number</p>
+        </div>
+      </div>
+
+      <div id="login-gate-alert" class="hidden p-3.5 rounded-2xl border text-xs font-semibold"></div>
+
+      <form id="buyer-login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Identifier</label>
+          <input id="loginIdentifier" type="text" required placeholder="Enter email / username / mobile number" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+        </div>
+        <button type="submit" id="btn-buyer-login" class="w-full py-3 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-sm font-bold transition shadow-md">
+          Login to Buyer Portal
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-[#c0c9bf]/30 text-center space-y-2">
+        <p class="text-xs text-[#414942]">New buyer? Register via <strong>Register as Buyer</strong> in the Farmer Portal.</p>
+        <a href="/mandi-negotiator/" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#116c4a] hover:underline">
+          <span class="material-symbols-outlined text-sm">arrow_back</span>
+          <span>Back to Farmer Portal</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED BUYER PORTAL -->
+  <div id="buyer-portal-shell" class="hidden min-h-screen flex">
+    <aside class="hidden lg:flex flex-col w-72 bg-white border-r border-[#c0c9bf]/40 min-h-screen sticky top-0 h-screen z-30">
+      <div class="p-6 border-b border-[#c0c9bf]/30">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#4f46e5] text-white flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined icon-filled text-2xl">store</span>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg tracking-tight text-[#012d1d] leading-tight">Buyer Portal</h1>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#4f46e5]">Active Buyer</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-b border-[#c0c9bf]/30 space-y-1 bg-[#f3f4f0]/60">
+        <p id="logged-buyer-name" class="text-xs font-extrabold text-[#012d1d]">—</p>
+        <p id="logged-buyer-meta" class="text-[11px] text-[#414942]">—</p>
+        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-[#012d1d] text-[10px] font-bold">ACTIVE</span>
+      </div>
+
+      <nav id="buyer-nav" class="flex-1 overflow-y-auto p-4 space-y-1">
+        <button data-view="listings" class="nav-item active w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition">
+          <span class="material-symbols-outlined text-[20px]">eco</span>
+          <span>Crop Listings & Images</span>
+        </button>
+        <button data-view="negotiations" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="material-symbols-outlined text-[20px]">forum</span>
+          <span>My Negotiations</span>
+        </button>
+        <button data-view="deals" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+          <span>Accepted Deals & Pickup</span>
+        </button>
+        <button data-view="bills" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+          <span>Design &amp; Generate Bills</span>
+        </button>
+        <button data-view="notifications" class="nav-item text-left leading-snug w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span>Notifications</span>
+          </span>
+          <span id="buyer-unread-badge" class="hidden px-2 py-0.5 rounded-full bg-[#ba1a1a] text-white text-[10px] font-bold">0</span>
+        </button>
+        <button data-view="archived" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+          <span>Archived</span>
+        </button>
+        <button data-view="settings" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+          <span>Settings &amp; Account</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-[#c0c9bf]/30 space-y-2">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">
+          <span>Language</span>
+          <select id="buyer-lang-select" class="bg-white border border-[#c0c9bf] rounded-lg px-2 py-1 text-xs font-bold text-[#012d1d] outline-none">
+            <option value="en">English</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिंदी</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d] cursor-pointer">
+          <span>Notification Sound</span>
+          <input id="buyer-sound-toggle" type="checkbox" checked class="rounded text-[#4f46e5]" />
+        </label>
+        <button id="btn-buyer-logout" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#ba1a1a] text-xs font-bold transition">
+          <span class="material-symbols-outlined text-sm">logout</span>
+          <span>Sign Out</span>
+        </button>
+        <a href="/mandi-negotiator/" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold transition">
+          <span class="material-symbols-outlined text-sm">agriculture</span>
+          <span>Farmer Portal</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-8">
+      <header class="sticky top-0 z-20 eco-glass border-b border-[#c0c9bf]/30 px-4 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg lg:text-xl font-extrabold text-[#012d1d]">Buyer Marketplace & Negotiation Desk</h2>
+          <p class="text-xs text-[#414942]">Inspect 5 GridFS crop-quality images, submit live offers & track deals</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button id="btn-buyer-bell" class="relative p-2 rounded-xl bg-white border border-[#c0c9bf]/50 text-[#012d1d]">
+            <span class="material-symbols-outlined text-xl">notifications</span>
+            <span id="buyer-header-unread" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#ba1a1a] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="buyer-alert" class="hidden mx-4 lg:mx-8 mt-4 p-4 rounded-2xl border text-sm flex items-center justify-between gap-3"></div>
+
+      <main class="flex-1 px-4 lg:px-8 py-6 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- VIEW 1: AVAILABLE CROP LISTINGS & 5-IMAGE GALLERY -->
+        <section id="buyer-view-listings" class="view-panel space-y-6">
+          <div class="bg-white rounded-3xl p-5 border border-[#c0c9bf]/40 card-shadow grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input id="filter-crop" type="text" placeholder="Search crop (e.g., Chilli)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+            <input id="filter-variety" type="text" placeholder="Variety (e.g., Teja)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+            <input id="filter-state" type="text" placeholder="State (e.g., Telangana)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+            <input id="filter-min-qty" type="number" min="1" placeholder="Min Qty (qtl)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+            <button id="btn-filter-listings" class="px-4 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Search Listings</button>
+          </div>
+          <div id="buyer-listings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE NEGOTIATIONS -->
+        <section id="buyer-view-negotiations" class="view-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-3xl p-5 border border-[#c0c9bf]/40 card-shadow space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-[#012d1d] text-sm">Your Active Negotiations</h3>
+                <button id="btn-refresh-buyer-negs" class="text-xs font-bold text-[#116c4a]">Refresh</button>
+              </div>
+              <div id="buyer-neg-list" class="space-y-2.5"></div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-4">
+              <div id="buyer-room-empty" class="bg-white rounded-3xl p-10 border border-[#c0c9bf]/40 text-center space-y-2">
+                <span class="material-symbols-outlined text-4xl text-[#4f46e5]">forum</span>
+                <h4 class="font-bold text-[#012d1d]">Select a Negotiation</h4>
+                <p class="text-xs text-[#414942]">Choose an active negotiation on the left to view your private conversation with the farmer.</p>
+              </div>
+
+              <div id="buyer-room-active" class="hidden space-y-4">
+                <div class="negotiator-glow-card rounded-3xl p-6 space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span id="room-neg-code" class="px-2.5 py-0.5 rounded-full bg-[#012d1d] text-white text-[11px] font-bold">NEG</span>
+                        <span id="room-neg-status" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#012d1d] text-[11px] font-bold">In Progress</span>
+                      </div>
+                      <h3 id="room-crop-title" class="text-xl font-extrabold text-[#012d1d] mt-1">—</h3>
+                      <p id="room-mandi-meta" class="text-xs text-[#414942]">—</p>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs text-[#414942]">Farmer Ask (Your Thread)</span>
+                      <p id="room-ai-ask" class="text-2xl font-extrabold text-[#4f46e5]">₹0/qtl</p>
+                      <p id="room-your-offer" class="text-xs font-bold text-[#116c4a]">Your Latest Offer: ₹0/qtl</p>
+                    </div>
+                  </div>
+
+                  <div id="buyer-action-bar" class="pt-3 border-t border-[#c0c9bf]/40 grid grid-cols-1 md:grid-cols-4 gap-2.5">
+                    <input id="buyer-counter-input" type="number" min="1" placeholder="Offer ₹/qtl *" class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+                    <input id="buyer-message-input" type="text" placeholder="Message to farmer (optional)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+                    <button id="btn-buyer-send-offer" class="px-4 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold transition">
+                      Send Live Offer
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-buyer-decline" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#ba1a1a] border border-red-200 text-xs font-bold transition">
+                      Decline / Walk Away
+                    </button>
+                    <button id="btn-buyer-archive-neg" class="px-4 py-2 rounded-xl bg-[#f3f4f0] hover:bg-[#edeef0] text-[#012d1d] text-xs font-bold transition">
+                      Archive
+                    </button>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+                  <h4 class="font-bold text-[#012d1d] text-sm mb-3">Private Farmer ↔ Buyer Conversation</h4>
+                  <div id="buyer-room-feed" class="space-y-2.5 max-h-80 overflow-y-auto pr-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: ACCEPTED DEALS & PICKUP -->
+        <section id="buyer-view-deals" class="view-panel hidden space-y-4">
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+            <h3 class="text-lg font-extrabold text-[#012d1d] mb-4">Accepted Deals & Logistics</h3>
+            <div id="buyer-deals-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: NOTIFICATIONS -->
+        <section id="buyer-view-notifications" class="view-panel hidden space-y-4">
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-[#012d1d]">Real-Time Notifications</h3>
+                <p class="text-xs text-[#414942]">Instant alerts for negotiations addressed specifically to you.</p>
+              </div>
+              <button id="btn-refresh-buyer-notifs" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-xs font-bold">Refresh</button>
+            </div>
+            <div id="buyer-notifications-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ARCHIVED -->
+        <section id="buyer-view-archived" class="view-panel hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+            <h3 class="text-lg font-extrabold text-[#012d1d]">Archived Negotiations</h3>
+            <div id="buyer-archived-negs" class="space-y-3"></div>
+          </div>
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+            <h3 class="text-lg font-extrabold text-[#012d1d]">Archived Notifications</h3>
+            <div id="buyer-archived-notifs" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: BILL DESIGNER & GENERATOR -->
+        <section id="buyer-view-bills" class="view-panel hidden space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- Bill Designer Form -->
+            <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-[#012d1d]">Design &amp; Generate Official Bill</h3>
+                <p class="text-xs text-[#414942]">Customize your buyer bill layout, load any accepted deal, and download an official PDF with digital signature.</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#414942] mb-1">Load From Accepted Deal (Optional)</label>
+                <select id="bill-deal-select" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-xs font-bold text-[#012d1d]">
+                  <option value="">-- Custom / Manual Bill --</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Bill / Invoice Title</label>
+                  <input id="bill-title" type="text" value="OFFICIAL PURCHASE BILL" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Bill Number</label>
+                  <input id="bill-number" type="text" placeholder="BILL-2026-001" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Buyer Business Name</label>
+                  <input id="bill-business-name" type="text" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">GSTIN / APMC License No.</label>
+                  <input id="bill-license" type="text" placeholder="APMC-LIC-2026-8821" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Farmer / Seller Name</label>
+                  <input id="bill-farmer-name" type="text" placeholder="Farmer Name" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Farmer Phone</label>
+                  <input id="bill-farmer-phone" type="text" placeholder="+91 9876543210" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Farmer Location</label>
+                  <input id="bill-farmer-location" type="text" placeholder="Village, District, State" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Crop &amp; Variety</label>
+                  <input id="bill-crop" type="text" placeholder="e.g. Wheat (Kalyan Sona)" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Quality Grade</label>
+                  <input id="bill-grade" type="text" value="Grade A Standard" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Quantity (Quintals)</label>
+                  <input id="bill-qty" type="number" step="0.1" value="10" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Agreed Rate (₹ / Quintal)</label>
+                  <input id="bill-rate" type="number" value="2500" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Transportation Cost (₹)</label>
+                  <input id="bill-transport-cost" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">APMC Mandi Charges (₹)</label>
+                  <input id="bill-fees" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Payment Status</label>
+                  <input id="bill-payment-status" type="text" value="Payment_Completed" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Payment Method &amp; Ref</label>
+                  <input id="bill-payment-info" type="text" value="Bank Transfer / Escrow" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Transport Status</label>
+                  <input id="bill-transport-status" type="text" value="Pickup_Scheduled" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Header Theme Color</label>
+                  <select id="bill-theme-color" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold bg-white">
+                    <option value="#012d1d">Agri Forest Green</option>
+                    <option value="#1e3a8a">Royal Navy Blue</option>
+                    <option value="#4f46e5">Indigo Corporate</option>
+                    <option value="#7c2d12">Classic Maroon</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-[#414942] mb-1">Authorized Signatory</label>
+                  <input id="bill-signatory" type="text" class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] font-semibold" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <label class="flex items-center gap-2 text-xs font-bold text-[#012d1d] cursor-pointer">
+                  <input id="bill-include-sig" type="checkbox" checked class="rounded text-[#4f46e5]" />
+                  <span>Include Digital Handwritten Signature</span>
+                </label>
+                <button id="btn-generate-bill-pdf" type="button" class="px-5 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+                  <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+                  <span>Generate &amp; Download PDF Bill</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Bill Preview -->
+            <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#414942]">Live Bill Preview</h4>
+              <div id="bill-live-preview" class="rounded-2xl border border-[#c0c9bf]/50 overflow-hidden bg-[#f9faf6] text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: BUYER SETTINGS & ACCOUNT -->
+        <section id="buyer-view-settings" class="view-panel hidden space-y-6">
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow max-w-3xl space-y-5">
+            <div>
+              <h3 class="text-lg font-extrabold text-[#012d1d]">Buyer Settings &amp; Account</h3>
+              <p class="text-xs text-[#414942]">Update your login username, password, business details, and trading preferences.</p>
+            </div>
+
+            <form id="buyer-settings-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Username *</label>
+                <input id="bset-username" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">New Password (leave blank to keep current)</label>
+                <input id="bset-password" type="password" placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Business Name *</label>
+                <input id="bset-business" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Mobile Number</label>
+                <input id="bset-mobile" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Email Address</label>
+                <input id="bset-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Business Category</label>
+                <select id="bset-category" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white font-semibold">
+                  <option value="Wholesaler">Wholesaler</option>
+                  <option value="Exporter">Exporter</option>
+                  <option value="Mill">Mill</option>
+                  <option value="Processor">Processor</option>
+                  <option value="Retailer">Retailer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">State</label>
+                <input id="bset-state" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">District</label>
+                <input id="bset-district" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Mandi / Market Location</label>
+                <input id="bset-location" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div>
+                <label class="block font-bold text-[#414942] mb-1">Payment Terms</label>
+                <select id="bset-payment-terms" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white font-semibold">
+                  <option value="Same-Day UPI/IMPS">Same-Day UPI/IMPS</option>
+                  <option value="24-Hour Escrow">24-Hour Escrow</option>
+                  <option value="7-Day Credit">7-Day Credit</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-[#414942] mb-1">Business Address</label>
+                <input id="bset-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
+              </div>
+              <div class="sm:col-span-2 flex justify-end pt-2">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition">
+                  Save Buyer Settings
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-Size Image Lightbox / Zoom Modal -->
+  <div id="buyer-image-lightbox" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-4xl w-full bg-white rounded-3xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span id="lightbox-caption" class="text-xs font-bold text-[#012d1d]">Crop Image</span>
+        <button id="btn-close-lightbox" class="px-3 py-1 rounded-xl bg-[#f3f4f0] text-xs font-bold">Close ✕</button>
+      </div>
+      <div class="overflow-auto max-h-[75vh] flex justify-center bg-[#f3f4f0] rounded-2xl p-2">
+        <img id="lightbox-img" src="" alt="Crop Full View" class="max-w-full max-h-[70vh] object-contain transition-transform duration-200 cursor-zoom-in" />
+      </div>
+    </div>
+  </div>
+
+  <script>window.AGRI_NEGOTIATOR_API_BASE = '/api/mandi-nego';</script>
+  <script type="module" src="/mandi-negotiator/js/buyerApp.js"></script>
+</body>
+</html>

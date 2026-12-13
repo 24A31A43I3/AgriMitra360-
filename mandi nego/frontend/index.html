@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agri Mandi AI Negotiator — Standalone Module</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-[#f9faf6] text-[#1a1c19] min-h-screen flex">
+
+  <!-- Sidebar Navigation -->
+  <aside class="hidden lg:flex flex-col w-72 bg-white border-r border-[#c0c9bf]/40 min-h-screen sticky top-0 h-screen z-30">
+    <div class="p-6 border-b border-[#c0c9bf]/30">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#012d1d] text-white flex items-center justify-center shadow-md">
+          <span class="material-symbols-outlined icon-filled text-2xl text-[#a1f4c8]">gavel</span>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight text-[#012d1d] leading-tight">AI Mandi Negotiator</h1>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#116c4a]">LIVE APMC</p>
+        </div>
+      </div>
+    </div>
+
+    <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-4 space-y-1">
+      <button data-view="dashboard" class="nav-item text-left leading-snug active w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition">
+        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+        <span>Dashboard Overview</span>
+      </button>
+      <button data-view="crop-details" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">add_circle</span>
+        <span>Start New Negotiation</span>
+      </button>
+      <button data-view="price-prediction" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">query_stats</span>
+        <span>Mandi Price Prediction</span>
+      </button>
+      <button data-view="best-mandi" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">storefront</span>
+        <span>Best Mandi Finder</span>
+      </button>
+      <button data-view="buyer-matching" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">handshake</span>
+        <span>Buyer Matching</span>
+      </button>
+      <button data-view="crop-listings" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">inventory</span>
+        <span>Crop Listings</span>
+      </button>
+      <button data-view="live-negotiation" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">forum</span>
+        <span>Live Negotiation</span>
+      </button>
+      <button data-view="best-deal" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">verified</span>
+        <span>Best Deal Recommendation</span>
+      </button>
+      <button data-view="deals-logistics" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+        <span>Transport & Payments</span>
+      </button>
+      <button data-view="history" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">history</span>
+        <span>Negotiation History</span>
+      </button>
+      <button data-view="notifications" class="nav-item text-left leading-snug w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+          <span>Notifications</span>
+        </span>
+        <span id="farmer-unread-badge" class="hidden px-2 py-0.5 rounded-full bg-[#ba1a1a] text-white text-[10px] font-bold">0</span>
+      </button>
+      <button data-view="settings" class="nav-item text-left leading-snug w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-[#414942] transition">
+        <span class="material-symbols-outlined text-[20px]">tune</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-[#c0c9bf]/30">
+      <button id="btn-sidebar-register-buyer" data-view="register-buyer" class="nav-item text-left leading-snug w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold transition">
+        <span class="material-symbols-outlined text-sm">person_add</span>
+        <span>Register as Buyer</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-8">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 eco-glass border-b border-[#c0c9bf]/30 px-4 lg:px-8 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div class="lg:hidden w-9 h-9 rounded-xl bg-[#012d1d] text-white flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-lg text-[#a1f4c8]">gavel</span>
+        </div>
+        <div class="min-w-0">
+          <h2 id="page-title" class="text-lg lg:text-xl font-extrabold text-[#012d1d] truncate">Dashboard Overview</h2>
+          <p id="page-subtitle" class="text-xs text-[#414942] truncate">AI-assisted fair price prediction, mandi selection & multi-buyer negotiation</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 ml-auto shrink-0">
+        <button id="btn-auth-account" class="px-3 py-1.5 rounded-xl bg-white border border-[#c0c9bf] text-[#012d1d] text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm">account_circle</span>
+          <span id="auth-btn-label">Sign In</span>
+        </button>
+        <button id="btn-quick-start" class="px-4 py-2 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm">add</span>
+          <span>New Negotiation</span>
+        </button>
+        <a href="/buyer/login" id="btn-top-buyer-portal" class="px-4 py-2 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
+          <span class="material-symbols-outlined text-sm">store</span>
+          <span>Buyer</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Global Alert Banner -->
+    <div id="global-alert" class="hidden mx-4 lg:mx-8 mt-4 p-4 rounded-2xl border text-sm flex items-center justify-between gap-3"></div>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 px-4 lg:px-8 py-6 space-y-6 max-w-7xl w-full mx-auto">
+
+      <!-- VIEW 1: DASHBOARD OVERVIEW -->
+      <section id="view-dashboard" class="view-panel space-y-6">
+        <!-- Hero Card -->
+        <div class="negotiator-glow-card rounded-3xl p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a1f4c8]/60 text-[#012d1d] text-xs font-bold">
+              <span class="material-symbols-outlined text-sm">shield</span>
+              Farmer Minimum-Price Protection Enabled
+            </span>
+            <h3 data-i18n="hero_title" class="text-2xl lg:text-3xl font-extrabold text-[#012d1d]">Sell Your Harvest at Verified Fair Value</h3>
+            <p class="text-sm text-[#414942] leading-relaxed">
+              Submit your crop lot, get ML-predicted mandi modal prices, compare mandis by net return after transport, match with ranked buyers, and let the AI negotiation engine bargain across multiple buyers simultaneously.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button data-goto="crop-details" class="px-5 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold flex items-center gap-2 transition">
+                <span class="material-symbols-outlined text-lg">rocket_launch</span>
+                Start Crop Negotiation
+              </button>
+              <button data-goto="history" class="px-5 py-2.5 rounded-xl bg-white border border-[#c0c9bf] hover:bg-[#f3f4f0] text-[#012d1d] text-sm font-bold flex items-center gap-2 transition">
+                <span class="material-symbols-outlined text-lg">history</span>
+                View Deal History
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3 w-full lg:w-auto min-w-[300px]">
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">Crops Listed</p>
+              <p id="stat-total-crops" class="text-xl font-extrabold text-[#012d1d] mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">Active Negotiations</p>
+              <p id="stat-total-negs" class="text-xl font-extrabold text-[#012d1d] mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">Pending Offers</p>
+              <p id="stat-pending-offers" class="text-xl font-extrabold text-[#4f46e5] mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">Best Offer</p>
+              <p id="stat-best-offer" class="text-xl font-extrabold text-[#116c4a] mt-1">₹0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">Completed Deals</p>
+              <p id="stat-total-deals" class="text-xl font-extrabold text-[#116c4a] mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs text-[#414942] font-medium">ML Model</p>
+              <p id="stat-ml-status" class="text-xs font-extrabold text-[#116c4a] mt-2">Checking...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workflow Stepper Summary -->
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+          <h4 class="font-bold text-[#012d1d] text-base mb-4">8-Step AI Negotiation Workflow</h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[#f3f4f0] space-y-1">
+              <span class="font-extrabold text-[#116c4a]">1. Crop Input</span>
+              <p class="text-[#414942]">Enter variety, grade, quintals & floor price</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#f3f4f0] space-y-1">
+              <span class="font-extrabold text-[#116c4a]">2. ML Prediction</span>
+              <p class="text-[#414942]">Modal, min/max & trend forecast</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#f3f4f0] space-y-1">
+              <span class="font-extrabold text-[#116c4a]">3. Best Mandi</span>
+              <p class="text-[#414942]">Ranked by net return after transport</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#f3f4f0] space-y-1">
+              <span class="font-extrabold text-[#116c4a]">4. Multi-Buyer AI</span>
+              <p class="text-[#414942]">Automated counteroffers & final receipt</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CROP & QUANTITY DETAILS (START NEW NEGOTIATION) -->
+      <section id="view-crop-details" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 lg:p-8 border border-[#c0c9bf]/40 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#012d1d]">Crop & Quantity Details</h3>
+              <p class="text-xs text-[#414942]">Submit your harvest lot to start ML price prediction, mandi comparison, and real-time buyer matching.</p>
+            </div>
+          </div>
+
+          <form id="crop-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Crop Name *</label>
+              <select id="cropName" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="">Select Crop</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Crop Variety *</label>
+              <select id="variety" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="">Select Variety</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Quality / Grade *</label>
+              <select id="grade" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="Grade A Standard">Grade A Standard</option>
+                <option value="Grade A+ Export Quality">Grade A+ Export Quality</option>
+                <option value="Fair Average Quality (FAQ)">Fair Average Quality (FAQ)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Total Quantity (Quintals) *</label>
+              <input id="quantityQtl" type="number" min="1" step="0.5" required placeholder="e.g., 50" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">State *</label>
+              <select id="state" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="">Select State</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">District *</label>
+              <input id="district" type="text" required placeholder="e.g., Warangal" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Preferred Mandi</label>
+              <select id="preferredMandi" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="">Auto-Select Best Mandi</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Expected Price (₹/Quintal) *</label>
+              <input id="expectedPricePerQtl" type="number" min="1" required placeholder="e.g., 12800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Minimum Acceptable Price (₹/Quintal) *</label>
+              <input id="minAcceptablePricePerQtl" type="number" min="1" required placeholder="e.g., 11800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Harvest Date *</label>
+              <input id="harvestDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Perishability</label>
+              <select id="perishability" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm">
+                <option value="Low">Low (Grains / Pulses)</option>
+                <option value="Medium" selected>Medium (Spices / Cotton)</option>
+                <option value="High">High (Vegetables / Perishables)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Selling Urgency</label>
+              <select id="urgency" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm">
+                <option value="Normal" selected>Normal</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Urgent">Urgent</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Moisture % (Quality Check)</label>
+              <input id="moisturePct" type="number" min="0" max="100" step="0.5" placeholder="e.g., 9.5" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-[#414942] mb-1">Additional Crop Information (Packaging, Storage, Damage %)</label>
+              <input id="additionalInfo" type="text" placeholder="e.g., Sun-dried, 9% moisture, packed in 50kg jute bags" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <!-- 5 Mandatory Crop-Quality Images (Stored in MongoDB GridFS) -->
+            <div class="md:col-span-2 lg:col-span-3 p-4 rounded-2xl bg-[#f3f4f0] border border-[#c0c9bf]/50 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <label class="block text-xs font-extrabold text-[#012d1d]">Crop-Quality Images * (Exactly 5 required — JPEG, PNG, WEBP)</label>
+                  <p class="text-[11px] text-[#414942]">Stored securely in MongoDB GridFS (`cropImages`). Preview, replace, or remove before publishing.</p>
+                </div>
+                <label class="px-3.5 py-2 rounded-xl bg-[#116c4a] hover:bg-[#012d1d] text-white text-xs font-bold cursor-pointer transition">
+                  <span>Select Images (<span id="crop-img-count">0</span>/5)</span>
+                  <input id="crop-images-input" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple class="hidden" />
+                </label>
+              </div>
+              <div id="crop-images-preview" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+              <div id="crop-upload-progress-wrap" class="hidden space-y-1">
+                <div class="w-full bg-white rounded-full h-2 overflow-hidden border border-[#c0c9bf]/40">
+                  <div id="crop-upload-progress-bar" class="bg-[#116c4a] h-2 transition-all" style="width: 0%"></div>
+                </div>
+                <p id="crop-upload-progress-text" class="text-[11px] font-bold text-[#116c4a]">Uploading 0%</p>
+              </div>
+            </div>
+
+            <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p id="crop-form-error" class="text-xs font-bold text-[#ba1a1a]"></p>
+              <button type="submit" id="btn-submit-crop" class="px-6 py-3 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold flex items-center gap-2 transition shadow-md">
+                <span class="material-symbols-outlined text-lg">auto_awesome</span>
+                <span>Submit & Run AI Price Analysis</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: MANDI PRICE PREDICTION -->
+      <section id="view-price-prediction" class="view-panel hidden space-y-6">
+        <div id="prediction-empty" class="bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-[#116c4a]">query_stats</span>
+          <h3 class="text-lg font-bold text-[#012d1d]">No Crop Submitted Yet</h3>
+          <p class="text-xs text-[#414942]">Submit your crop details first to generate an ML fair price prediction.</p>
+          <button data-goto="crop-details" class="px-4 py-2 rounded-xl bg-[#012d1d] text-white text-xs font-bold">Go to Crop Details</button>
+        </div>
+
+        <div id="prediction-content" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="negotiator-glow-card rounded-2xl p-5">
+              <p class="text-xs font-semibold text-[#414942]">Predicted Modal Price</p>
+              <p id="pred-modal-price" class="text-2xl font-extrabold text-[#012d1d] mt-1">₹0</p>
+              <span id="pred-source-badge" class="inline-block mt-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Demo Data</span>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs font-semibold text-[#414942]">Estimated Range (Min – Max)</p>
+              <p id="pred-range" class="text-lg font-extrabold text-[#012d1d] mt-1">₹0 – ₹0</p>
+              <p id="pred-uncertainty" class="text-[11px] text-[#414942] mt-1">Uncertainty: ±₹0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs font-semibold text-[#414942]">Recommended Selling Price</p>
+              <p id="pred-recommended" class="text-2xl font-extrabold text-[#116c4a] mt-1">₹0</p>
+              <p id="pred-floor" class="text-[11px] text-[#414942] mt-1">Suggested Floor: ₹0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-[#c0c9bf]/40 card-shadow">
+              <p class="text-xs font-semibold text-[#414942]">Market Trend & Confidence</p>
+              <p id="pred-trend" class="text-lg font-extrabold text-[#4f46e5] mt-1">Stable</p>
+              <p id="pred-confidence" class="text-[11px] text-[#414942] mt-1">Confidence: 0%</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h4 class="font-bold text-[#012d1d]">Historical Mandi Price Trend</h4>
+                <p id="pred-chart-subtitle" class="text-xs text-[#414942]">Reference market prices</p>
+              </div>
+              <button data-goto="best-mandi" class="px-4 py-2 rounded-xl bg-[#012d1d] text-white text-xs font-bold flex items-center gap-1.5">
+                <span>Compare Mandis</span>
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </div>
+            <div class="h-64">
+              <canvas id="priceTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Smart Sell Timing Card -->
+          <div id="sell-timing-card" class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-[#012d1d]">Smart Sell Timing Advisory</h4>
+              <span id="sell-timing-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-[#012d1d] text-xs font-extrabold">—</span>
+            </div>
+            <p id="sell-timing-reason" class="text-xs text-[#414942]">—</p>
+            <p id="sell-timing-disclaimer" class="text-[11px] text-[#414942] italic opacity-80">—</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: BEST MANDI FINDER -->
+      <section id="view-best-mandi" class="view-panel hidden space-y-6">
+        <div id="mandi-empty" class="bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-[#116c4a]">storefront</span>
+          <h3 class="text-lg font-bold text-[#012d1d]">No Mandi Comparison Ready</h3>
+          <p class="text-xs text-[#414942]">Submit a crop lot to calculate net return across nearby mandis.</p>
+        </div>
+
+        <div id="mandi-content" class="hidden space-y-6">
+          <div id="best-mandi-banner" class="buyer-card-winner rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-white/15 text-[#a1f4c8] text-xs font-bold">Highest Estimated Net Return</span>
+              <h3 id="best-mandi-name" class="text-2xl font-extrabold mt-2">—</h3>
+              <p id="best-mandi-meta" class="text-xs text-white/80 mt-1">—</p>
+            </div>
+            <div class="text-left md:text-right">
+              <p class="text-xs text-white/75">Estimated Net Return</p>
+              <p id="best-mandi-net" class="text-3xl font-extrabold text-[#a1f4c8]">₹0</p>
+              <button data-goto="buyer-matching" class="mt-3 px-4 py-2 rounded-xl bg-white text-[#012d1d] text-xs font-bold">
+                Proceed to Buyer Matching →
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow overflow-x-auto">
+            <h4 class="font-bold text-[#012d1d] mb-4">Mandi Net Return Comparison</h4>
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-[#c0c9bf]/40 text-[#414942] uppercase">
+                <tr>
+                  <th class="py-3 pr-3">Mandi</th>
+                  <th class="py-3 px-3">Price/Qtl</th>
+                  <th class="py-3 px-3">Trend</th>
+                  <th class="py-3 px-3">Distance</th>
+                  <th class="py-3 px-3">Gross Rev</th>
+                  <th class="py-3 px-3">Transport & Fees</th>
+                  <th class="py-3 pl-3 text-right">Net Return</th>
+                </tr>
+              </thead>
+              <tbody id="mandi-table-body" class="divide-y divide-[#c0c9bf]/25"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: BUYER MATCHING -->
+      <section id="view-buyer-matching" class="view-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-extrabold text-[#012d1d]">Matched Buyers</h3>
+            <p class="text-xs text-[#414942]">Ranked by suitability score (crop, grade, capacity, price, distance, reliability).</p>
+          </div>
+          <button id="btn-start-multi-negotiation" class="hidden px-5 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold flex items-center gap-2 shadow-md">
+            <span class="material-symbols-outlined text-base">forum</span>
+            <span>Start Multi-Buyer AI Negotiation</span>
+          </button>
+        </div>
+
+        <div id="buyers-empty" class="bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-[#116c4a]">handshake</span>
+          <h3 class="text-lg font-bold text-[#012d1d]">No Matched Buyers Yet</h3>
+          <p class="text-xs text-[#414942]">Submit a crop lot or check your Demo/Live buyer mode in Settings.</p>
+        </div>
+
+        <div id="buyers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <div id="buyer-chart-card" class="hidden bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+          <h4 class="font-bold text-[#012d1d] mb-3">Initial Buyer Offers vs Predicted Fair Price</h4>
+          <div class="h-56">
+            <canvas id="buyerComparisonChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5B: REGISTER AS BUYER -->
+      <section id="view-register-buyer" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 lg:p-8 border border-[#c0c9bf]/40 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#012d1d]">Register as Buyer</h3>
+              <p class="text-xs text-[#414942]">Add a buyer profile to the MongoDB directory for crop matching and AI negotiations.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#f3f4f0] text-[11px] font-bold text-[#012d1d]">
+              Database-Backed Buyer Directory
+            </span>
+          </div>
+
+          <form id="buyer-register-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Username * (for Buyer Portal login)</label>
+              <input id="buyerUsername" type="text" required minlength="3" placeholder="e.g., krishna_exports" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Password * (min 6 chars)</label>
+              <input id="buyerPassword" type="password" required minlength="6" placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Email ID *</label>
+              <input id="buyerEmail" type="email" required placeholder="e.g., buyer@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Mobile Number *</label>
+              <input id="buyerMobile" type="tel" required placeholder="e.g., 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Business / Buyer Name *</label>
+              <input id="buyerBusinessName" type="text" required placeholder="e.g., Krishna Agro Exports Pvt Ltd" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Buyer Category *</label>
+              <select id="buyerCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="Exporter">Exporter</option>
+                <option value="Wholesaler">Wholesaler</option>
+                <option value="Processor">Processor</option>
+                <option value="FPO">FPO</option>
+                <option value="Mandi Trader">Mandi Trader</option>
+                <option value="Retail Chain">Retail Chain</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">State *</label>
+              <select id="buyerState" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="">Select State</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">District *</label>
+              <input id="buyerDistrict" type="text" required placeholder="e.g., Guntur" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Business Address *</label>
+              <input id="buyerBusinessAddress" type="text" required placeholder="e.g., Plot 14, APMC Market Road" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Mandi / Hub Location *</label>
+              <input id="buyerLocation" type="text" required placeholder="e.g., Guntur Spice Market Yard" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Distance from Mandi (km)</label>
+              <input id="buyerDistanceKm" type="number" min="0" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Min Quantity (Quintals) *</label>
+              <input id="buyerMinQty" type="number" min="1" value="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Max Purchasing Capacity (Quintals) *</label>
+              <input id="buyerMaxCapacity" type="number" min="1" value="500" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Indicative Price (₹/Quintal) <span class="font-normal text-[10px]">(Optional — quoted per crop)</span></label>
+              <input id="buyerInitialOffer" type="number" min="1" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Indicative Max Budget (₹/Quintal) <span class="font-normal text-[10px]">(Optional)</span></label>
+              <input id="buyerMaxBudget" type="number" min="1" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Payment Terms *</label>
+              <select id="buyerPaymentTerms" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
+                <option value="Instant UPI/RTGS">Instant UPI/RTGS</option>
+                <option value="Same Day Bank Transfer" selected>Same Day Bank Transfer</option>
+                <option value="24-Hour Escrow">24-Hour Escrow</option>
+                <option value="7-Day Credit">7-Day Credit</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col justify-center gap-2 pt-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#012d1d] cursor-pointer">
+                <input id="buyerTransportAvailable" type="checkbox" class="rounded border-[#c0c9bf] text-[#116c4a] focus:ring-[#116c4a]" />
+                <span>Provides Own Transportation</span>
+              </label>
+            </div>
+
+            <div class="md:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-bold text-[#414942] mb-2">Required Crops * (select at least one)</label>
+              <div id="buyer-required-crops-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+            </div>
+
+            <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p id="buyer-register-error" class="text-xs font-bold text-[#ba1a1a]"></p>
+              <button type="submit" id="btn-register-buyer" class="px-6 py-3 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold flex items-center gap-2 transition shadow-md">
+                <span class="material-symbols-outlined text-lg">person_add</span>
+                <span>Register Buyer Profile</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Automatic Activation Countdown Banner -->
+          <div id="buyer-activation-banner" class="hidden mt-5 p-4 rounded-2xl border border-indigo-200 bg-indigo-50 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-indigo-950">
+              <span id="buyer-activation-title">Activating Buyer Account...</span>
+              <span id="buyer-activation-countdown">15s</span>
+            </div>
+            <div class="w-full bg-white rounded-full h-2 overflow-hidden">
+              <div id="buyer-activation-bar" class="bg-[#4f46e5] h-2 transition-all" style="width: 15%"></div>
+            </div>
+            <p id="buyer-activation-msg" class="text-xs text-indigo-900">Your buyer account is being activated automatically in MongoDB.</p>
+          </div>
+        </div>
+
+        <!-- Registered Buyers Directory -->
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h4 class="font-bold text-[#012d1d]">Registered Buyers Directory</h4>
+              <p class="text-xs text-[#414942]">All active buyers stored in MongoDB (Demo and Registered accounts clearly labeled).</p>
+            </div>
+            <button id="btn-refresh-buyers" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
+          </div>
+          <div id="registered-buyers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5C: FARMER CROP LISTINGS -->
+      <section id="view-crop-listings" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#012d1d]">Your Published Crop Listings</h3>
+              <p class="text-xs text-[#414942]">Each listing stores 5 compressed crop-quality images in MongoDB GridFS.</p>
+            </div>
+            <button id="btn-refresh-crops" class="px-3.5 py-2 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
+          </div>
+          <div id="farmer-crops-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LIVE NEGOTIATION -->
+      <section id="view-live-negotiation" class="view-panel hidden space-y-6">
+        <div id="neg-empty" class="bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-[#116c4a]">forum</span>
+          <h3 class="text-lg font-bold text-[#012d1d]">No Active Negotiation Session</h3>
+          <p class="text-xs text-[#414942]">Match buyers first and click "Start Multi-Buyer AI Negotiation".</p>
+        </div>
+
+        <div id="neg-active-panel" class="hidden space-y-6">
+          <!-- Status Header -->
+          <div class="negotiator-glow-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span id="neg-code-badge" class="px-2.5 py-0.5 rounded-full bg-[#012d1d] text-white text-[11px] font-bold">NEG-000</span>
+                <span id="neg-mode-badge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Demo Mode</span>
+                <span id="neg-status-badge" class="px-2.5 py-0.5 rounded-full bg-[#a1f4c8] text-[#012d1d] text-[11px] font-bold">In Progress</span>
+              </div>
+              <h3 id="neg-crop-title" class="text-xl font-extrabold text-[#012d1d]">—</h3>
+              <p id="neg-protection-bar" class="text-xs text-[#414942]">
+                Farmer Min Protection: <strong class="text-[#ba1a1a]" id="neg-min-price">₹0</strong> | Expected: <strong id="neg-exp-price">₹0</strong> | Fair Price: <strong id="neg-fair-price">₹0</strong>
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3.5 py-2 rounded-xl bg-white border border-[#c0c9bf]/50 text-xs">
+                Round <strong id="neg-round-text">1 / 5</strong>
+              </div>
+              <button id="btn-next-round" class="px-4 py-2.5 rounded-xl bg-[#116c4a] hover:bg-[#012d1d] text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <span class="material-symbols-outlined text-base">play_arrow</span>
+                <span>Send AI Counteroffer Round</span>
+              </button>
+              <button id="btn-refresh-live-neg" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#c0c9bf] text-[#012d1d] text-xs font-bold flex items-center gap-1 transition">
+                <span class="material-symbols-outlined text-sm">sync</span>
+                <span>Sync</span>
+              </button>
+              <button id="btn-stop-neg" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#ba1a1a] border border-red-200 text-xs font-bold">
+                Stop Negotiation
+              </button>
+              <button id="btn-view-best-deal" class="px-4 py-2.5 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">
+                View Best Deal →
+              </button>
+            </div>
+          </div>
+
+          <!-- Adaptive AI Decision Banner -->
+          <div id="adaptive-decision-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span class="font-extrabold text-indigo-950">Adaptive AI Recommendation: </span>
+              <span id="adaptive-action-badge" class="px-2 py-0.5 rounded-full bg-indigo-600 text-white font-bold text-[10px]">COUNTER</span>
+              <p id="adaptive-reasoning" class="text-indigo-900 mt-1">—</p>
+            </div>
+            <span id="adaptive-learning-source" class="text-[10px] font-bold text-indigo-700 uppercase">Rule Fallback</span>
+          </div>
+
+          <!-- Farmer Bargaining & Live Amount Offer Section -->
+          <div id="farmer-bargain-box" class="bg-emerald-50/80 border border-[#116c4a]/30 rounded-3xl p-5 space-y-3 card-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-[#012d1d]">Farmer Bargaining & Live Amount Offer</h4>
+                <p class="text-[11px] text-[#414942]">Send your live asking/counter amount & private message directly to the selected buyer.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-[#414942] font-semibold">Quick Fill:</span>
+                <button type="button" id="btn-quick-expected" class="px-2.5 py-1 rounded-lg bg-white border border-[#c0c9bf] font-bold text-[#012d1d] hover:bg-[#f3f4f0]">Expected</button>
+                <button type="button" id="btn-quick-fair" class="px-2.5 py-1 rounded-lg bg-white border border-[#c0c9bf] font-bold text-[#116c4a] hover:bg-[#f3f4f0]">Fair Price</button>
+                <button type="button" id="btn-quick-min" class="px-2.5 py-1 rounded-lg bg-white border border-[#c0c9bf] font-bold text-[#ba1a1a] hover:bg-[#f3f4f0]">Min Floor</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+              <select id="farmer-target-buyer-select" class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-xs bg-white font-bold text-[#012d1d]"></select>
+              <input id="farmer-custom-counter-input" type="number" min="1" placeholder="Live Offer Amount (₹/qtl) *" class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-xs bg-white font-semibold" />
+              <input id="farmer-custom-message-input" type="text" placeholder="Bargaining message to buyer..." class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-xs bg-white" />
+              <button id="btn-send-targeted-counter" class="px-4 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold transition shadow-sm">
+                Send Live Offer
+              </button>
+            </div>
+          </div>
+
+          <!-- Participant Cards -->
+          <div id="neg-participants-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <!-- Offer Transcript Feed -->
+          <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h4 class="font-bold text-[#012d1d]">Buyer Conversation Thread</h4>
+              <select id="farmer-thread-filter" class="px-3 py-1.5 rounded-xl border border-[#c0c9bf] text-xs bg-white font-bold">
+                <option value="all">All Buyers</option>
+              </select>
+            </div>
+            <div id="neg-offers-feed" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: BEST DEAL RECOMMENDATION -->
+      <section id="view-best-deal" class="view-panel hidden space-y-6">
+        <div id="deal-empty" class="bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-[#116c4a]">verified</span>
+          <h3 class="text-lg font-bold text-[#012d1d]">No Deal Recommendation Yet</h3>
+          <p class="text-xs text-[#414942]">Run a negotiation session to compare final offers and review the best deal.</p>
+        </div>
+
+        <div id="deal-content" class="hidden space-y-6">
+          <div id="deal-winner-card" class="buyer-card-winner rounded-3xl p-6 lg:p-8 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-white/15 text-[#a1f4c8] text-xs font-bold">AI Recommended Best Deal</span>
+                <h3 id="deal-buyer-name" class="text-2xl font-extrabold mt-2">—</h3>
+                <p id="deal-reason" class="text-xs text-white/85 mt-1 max-w-xl">—</p>
+              </div>
+              <div class="text-left md:text-right">
+                <p class="text-xs text-white/75">Estimated Net Revenue</p>
+                <p id="deal-net-rev" class="text-3xl font-extrabold text-[#a1f4c8]">₹0</p>
+                <p id="deal-price-qtl" class="text-xs text-white/90 mt-1">₹0 / quintal</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t border-white/15 text-xs">
+              <div><span class="text-white/70">Gross Revenue</span><p id="deal-gross" class="font-bold text-sm mt-0.5">₹0</p></div>
+              <div><span class="text-white/70">Transport Cost</span><p id="deal-transport" class="font-bold text-sm mt-0.5">₹0</p></div>
+              <div><span class="text-white/70">Mandi Charges</span><p id="deal-charges" class="font-bold text-sm mt-0.5">₹0</p></div>
+              <div><span class="text-white/70">vs Fair Price</span><p id="deal-fair-diff" class="font-bold text-sm mt-0.5">₹0</p></div>
+            </div>
+
+            <div id="deal-action-buttons" class="flex flex-wrap gap-3 pt-2">
+              <button id="btn-accept-deal" class="px-5 py-2.5 rounded-xl bg-[#a1f4c8] hover:bg-white text-[#012d1d] text-xs font-extrabold transition">
+                Accept Deal (Farmer Confirmation)
+              </button>
+              <button id="btn-continue-neg-from-deal" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                Continue Negotiation
+              </button>
+              <button id="btn-reject-deal" class="px-4 py-2.5 rounded-xl bg-red-500/80 hover:bg-red-600 text-white text-xs font-bold transition">
+                Reject Offer
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Receipt Card (shown after acceptance) -->
+          <div id="deal-receipt-card" class="hidden bg-white rounded-3xl p-6 lg:p-8 border-2 border-[#116c4a] card-shadow space-y-4">
+            <div class="flex items-center justify-between border-b border-[#c0c9bf]/40 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-[#116c4a]">Official Deal Summary Receipt</span>
+                <h4 id="receipt-deal-code" class="text-xl font-extrabold text-[#012d1d]">DEAL-000</h4>
+              </div>
+              <button id="btn-download-receipt" class="px-4 py-2 rounded-xl bg-[#012d1d] text-white text-xs font-bold flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">download</span>
+                <span>Download Receipt</span>
+              </button>
+            </div>
+            <div id="receipt-body" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs"></div>
+            <div class="pt-4 border-t border-[#c0c9bf]/30 flex flex-wrap gap-3">
+              <button id="btn-schedule-transport" class="px-4 py-2 rounded-xl bg-[#f3f4f0] hover:bg-[#edeef0] text-[#012d1d] text-xs font-bold">
+                Schedule Transport Pickup
+              </button>
+              <button id="btn-sandbox-payment" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                Record Sandbox Escrow Payment
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7B: TRANSPORT & PAYMENTS SECTION -->
+      <section id="view-deals-logistics" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#012d1d]">Transportation Details & Payment Information</h3>
+              <p class="text-xs text-[#414942]">Schedule pickup dates via calendar (notifies Buyer automatically) and track settlement status.</p>
+            </div>
+            <button id="btn-refresh-deals-logistics" class="px-3.5 py-2 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
+          </div>
+          <div id="farmer-deals-logistics-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: NEGOTIATION HISTORY -->
+      <section id="view-history" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-extrabold text-[#012d1d]">Negotiation & Deal History</h3>
+            <div class="flex items-center gap-2">
+              <button id="btn-history-active" class="px-3 py-1.5 rounded-xl bg-[#012d1d] text-white text-xs font-bold">Active</button>
+              <button id="btn-history-archived" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-[#012d1d] text-xs font-bold">Archived</button>
+              <button id="btn-refresh-history" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
+            </div>
+          </div>
+          <div id="history-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 8B: FARMER NOTIFICATIONS -->
+      <section id="view-notifications" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-[#012d1d]">Real-Time Farmer Notifications</h3>
+              <p class="text-xs text-[#414942]">Live alerts when buyers submit counteroffers, walk away, or trigger protection guards.</p>
+            </div>
+            <button id="btn-refresh-farmer-notifs" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
+          </div>
+          <div id="farmer-notifications-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 9: SETTINGS -->
+      <section id="view-settings" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 lg:p-8 border border-[#c0c9bf]/40 card-shadow space-y-6">
+          <h3 class="text-lg font-extrabold text-[#012d1d]">Real-Time Negotiator Settings</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Real-Time Sync Interval (seconds)</label>
+              <input id="setting-poll-seconds" type="number" min="2" max="30" value="3" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">AI Bargaining Strategy</label>
+              <select id="setting-strategy" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white">
+                <option value="balanced">Balanced (Recommended)</option>
+                <option value="firm">Firm (Hold Closer to Expected Price)</option>
+                <option value="fast_close">Fast Close (Quicker Concession)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#414942] mb-1">Max Negotiation Rounds (1–10)</label>
+              <input id="setting-max-rounds" type="number" min="1" max="10" value="5" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#c0c9bf]/40 flex justify-around py-2 z-30">
+    <button data-goto="dashboard" class="flex flex-col items-center text-[10px] font-bold text-[#012d1d]">
+      <span class="material-symbols-outlined text-xl">dashboard</span>Home
+    </button>
+    <button data-goto="crop-details" class="flex flex-col items-center text-[10px] font-bold text-[#414942]">
+      <span class="material-symbols-outlined text-xl">add_circle</span>Crop
+    </button>
+    <button data-goto="live-negotiation" class="flex flex-col items-center text-[10px] font-bold text-[#414942]">
+      <span class="material-symbols-outlined text-xl">forum</span>Negotiate
+    </button>
+    <button data-goto="best-deal" class="flex flex-col items-center text-[10px] font-bold text-[#414942]">
+      <span class="material-symbols-outlined text-xl">verified</span>Deal
+    </button>
+    <button data-goto="history" class="flex flex-col items-center text-[10px] font-bold text-[#414942]">
+      <span class="material-symbols-outlined text-xl">history</span>History
+    </button>
+  </nav>
+
+  <!-- Transport Pickup Calendar Modal -->
+  <div id="transport-schedule-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#012d1d]">Schedule Transport Pickup</h3>
+        <button id="btn-close-transport-modal" class="text-xs font-bold px-2 py-1">✕</button>
+      </div>
+      <form id="transport-schedule-form" class="space-y-3">
+        <input type="hidden" id="sched-deal-id" />
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Select Pickup Date (Calendar) *</label>
+          <input id="sched-pickup-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Transporter / Logistics Name *</label>
+          <input id="sched-transporter-name" type="text" required value="AgriHaul Logistics" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Transporter Phone</label>
+          <input id="sched-transporter-phone" type="tel" placeholder="e.g., 9876543210" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-[#414942] mb-1">Vehicle Type</label>
+            <input id="sched-vehicle-type" type="text" value="Mini Truck (5T)" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#414942] mb-1">Delivery Status</label>
+            <select id="sched-delivery-status" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs bg-white">
+              <option value="Pickup_Scheduled">Pickup Scheduled</option>
+              <option value="In_Transit">In Transit</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#414942] mb-1">Pickup Location</label>
+          <input id="sched-pickup-location" type="text" placeholder="Farm / Mandi Yard" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold">
+          Confirm Pickup & Notify Buyer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Farmer Sign In & Register) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#012d1d]">Farmer Account</h3>
+        <button id="btn-close-auth-modal" class="text-xs font-bold px-2 py-1">✕</button>
+      </div>
+      <form id="auth-login-form" class="space-y-3">
+        <input id="authName" type="text" placeholder="Full Name (for new account)" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        <input id="authUsername" type="text" required placeholder="Username *" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        <input id="authPassword" type="password" required placeholder="Password (min 6 chars) *" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#012d1d] text-white text-xs font-bold">Sign In</button>
+          <button type="button" id="btn-auth-register" class="flex-1 py-2.5 rounded-xl bg-[#116c4a] text-white text-xs font-bold">Register Farmer</button>
+        </div>
+      </form>
+      <button type="button" id="btn-auth-logout" class="hidden w-full py-2 rounded-xl bg-red-50 text-[#ba1a1a] text-xs font-bold">Sign Out</button>
+    </div>
+  </div>
+
+  <script>window.AGRI_NEGOTIATOR_API_BASE = '/api/mandi-nego';</script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

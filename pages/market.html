@@ -1,0 +1,155 @@
+            <!-- ================================================================= -->
+            <!-- 9. VIEW: AGRI MARKETPLACE -->
+            <!-- ================================================================= -->
+            <section id="view-market" class="app-view space-y-5 overflow-x-hidden">
+                <!-- Top Section: Title, Search, Cart, Wishlist, Orders & AI Assistant -->
+                <div class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 card-shadow border border-surface-container-high space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-primary tracking-tight" data-i18n="mktTitle">AgriMarketplace</h2>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-container text-on-secondary-container uppercase" data-i18n="verifiedInputs">Verified Inputs</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-on-surface-variant" data-i18n="mktSubtitle">Everything Your Farm Needs, In One Place.</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button id="mkt-open-assistant-btn" type="button" class="px-3 py-2 rounded-xl bg-secondary-container hover:bg-secondary/20 text-on-secondary-container text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+                                <span data-i18n="aiAssistantBtn">AI Assistant</span>
+                            </button>
+                            <button id="mkt-open-orders-btn" type="button" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-variant text-primary text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[16px]">local_shipping</span>
+                                <span data-i18n="ordersBtn">Orders</span>
+                            </button>
+                            <button id="mkt-open-wishlist-btn" type="button" class="relative p-2.5 rounded-xl bg-surface-container hover:bg-surface-variant text-primary flex items-center justify-center transition-all active:scale-95" title="Wishlist">
+                                <span class="material-symbols-outlined text-[20px]">favorite</span>
+                                <span id="mkt-wishlist-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-error text-on-error text-[10px] font-bold items-center justify-center">0</span>
+                            </button>
+                            <button id="mkt-open-cart-btn" type="button" class="relative p-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center transition-all active:scale-95" title="Shopping Cart">
+                                <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                                <span id="mkt-cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold items-center justify-center">0</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar + Mobile Filter Trigger -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 flex items-center gap-2 bg-surface border-2 border-secondary/30 focus-within:border-secondary rounded-2xl px-3.5 py-2.5 transition-colors min-w-0">
+                            <span class="material-symbols-outlined text-secondary text-[20px] shrink-0">search</span>
+                            <input id="mkt-search-input" type="search" data-i18n-placeholder="mktSearchPlaceholder" placeholder="Search seeds, fertilizers, pesticides, drip kits, crops..." class="w-full bg-transparent text-xs sm:text-sm text-primary font-medium border-none focus:ring-0 outline-none min-w-0"/>
+                            <button id="mkt-search-clear-btn" type="button" class="hidden text-on-surface-variant hover:text-primary shrink-0" title="Clear Search">
+                                <span class="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <button id="mkt-mobile-filter-btn" type="button" class="sm:hidden px-3.5 py-2.5 rounded-2xl bg-surface-container hover:bg-surface-variant text-primary text-xs font-bold flex items-center gap-1.5 shrink-0 border border-outline-variant/30">
+                            <span class="material-symbols-outlined text-[18px]">tune</span>
+                            <span data-i18n="filtersBtn">Filters</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Navigation (Horizontal Scroll on Mobile) -->
+                <div id="mkt-categories-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Injected dynamically via app.js -->
+                </div>
+
+                <!-- Filters & Sort Bar (Visible on >=640px, Mobile Drawer on <640px) -->
+                <div class="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 card-shadow border border-surface-container-high space-y-3">
+                    <div class="hidden sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="maxPriceLabel">Max Price (₹)</label>
+                            <select id="mkt-filter-price" class="w-full bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-2 border border-outline-variant/40">
+                                <option value="">Any Price</option>
+                                <option value="500">Under ₹500</option>
+                                <option value="1000">Under ₹1,000</option>
+                                <option value="2000">Under ₹2,000</option>
+                                <option value="5000">Under ₹5,000</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="brandLabel">Brand</label>
+                            <select id="mkt-filter-brand" class="w-full bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-2 border border-outline-variant/40">
+                                <option value="">All Brands</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="cropSuitLabel">Crop Suitability</label>
+                            <select id="mkt-filter-crop" class="w-full bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-2 border border-outline-variant/40">
+                                <option value="">All Crops</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="typeLabel">Type</label>
+                            <select id="mkt-filter-organic" class="w-full bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-2 border border-outline-variant/40">
+                                <option value="">Organic &amp; Conventional</option>
+                                <option value="true">Organic Only</option>
+                                <option value="false">Conventional Only</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="sellerLabel">Seller</label>
+                            <select id="mkt-filter-seller" class="w-full bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-2 border border-outline-variant/40">
+                                <option value="">All Verified Sellers</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold uppercase text-on-surface-variant block mb-1" data-i18n="availLabel">Availability</label>
+                            <label class="flex items-center gap-2 bg-surface px-2.5 py-2 rounded-xl border border-outline-variant/40 text-xs font-bold text-primary cursor-pointer">
+                                <input id="mkt-filter-instock" type="checkbox" class="rounded text-secondary focus:ring-secondary"/>
+                                <span data-i18n="inStockOnly">In Stock Only</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-surface-variant/40">
+                        <div class="flex items-center gap-2 flex-wrap min-w-0">
+                            <span id="mkt-product-count" class="text-xs font-bold text-primary">Loading products...</span>
+                            <div id="mkt-active-filters" class="flex items-center gap-1.5 flex-wrap"></div>
+                            <button id="mkt-clear-filters-btn" type="button" class="hidden text-[11px] font-bold text-error hover:underline" data-i18n="clearFilters">Clear Filters</button>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] font-bold text-on-surface-variant" data-i18n="sortLabel">Sort:</span>
+                            <select id="mkt-sort-select" class="bg-surface text-xs font-bold text-primary rounded-xl px-2.5 py-1.5 border border-outline-variant/40">
+                                <option value="popular">Most Popular</option>
+                                <option value="rating">Highest Rated</option>
+                                <option value="newest">Newest</option>
+                                <option value="price_asc">Price: Low to High</option>
+                                <option value="price_desc">Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Highlight Sections Tabs (Featured, Best Sellers, Recently Added, Special Offers) -->
+                <div id="mkt-highlights-wrapper" class="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 card-shadow border border-surface-container-high space-y-3">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" class="mkt-highlight-tab px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-on-primary whitespace-nowrap" data-section="featured" data-i18n="featuredTab">✨ Featured Products</button>
+                        <button type="button" class="mkt-highlight-tab px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container text-primary whitespace-nowrap" data-section="bestSellers" data-i18n="bestSellersTab">🔥 Best Sellers</button>
+                        <button type="button" class="mkt-highlight-tab px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container text-primary whitespace-nowrap" data-section="recentlyAdded" data-i18n="recentlyAddedTab">🆕 Recently Added</button>
+                        <button type="button" class="mkt-highlight-tab px-3 py-1.5 rounded-full text-xs font-bold bg-surface-container text-primary whitespace-nowrap" data-section="specialOffers" data-i18n="specialOffersTab">🏷️ Special Offers</button>
+                    </div>
+                    <div id="mkt-highlights-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+                </div>
+
+                <!-- Main Products Grid (2-col on mobile, 3-4 col on tablet/desktop) -->
+                <div id="marketplace-products-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
+                    <!-- Injected via app.js -->
+                </div>
+
+                <!-- Pagination Controls -->
+                <div id="mkt-pagination" class="flex items-center justify-center gap-2 pt-2"></div>
+
+                <!-- Floating Compare Tray -->
+                <div id="mkt-compare-bar" class="hidden sticky bottom-20 md:bottom-4 z-20 bg-primary text-on-primary rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-2 border border-secondary/40">
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="material-symbols-outlined text-[18px]">compare_arrows</span>
+                        <span id="mkt-compare-count-text">0/3 products selected for comparison</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="mkt-compare-clear-btn" type="button" class="px-3 py-1.5 rounded-xl bg-surface/20 text-xs font-bold">Clear</button>
+                        <button id="mkt-compare-open-btn" type="button" class="px-4 py-1.5 rounded-xl bg-secondary text-on-secondary text-xs font-bold shadow-sm">Compare Now</button>
+                    </div>
+                </div>
+            </section>
+

@@ -1,0 +1,112 @@
+            <!-- ================================================================= -->
+            <!-- 4. VIEW: ONBOARDING - FARMER & FARM DETAILS -->
+            <!-- ================================================================= -->
+            <section id="view-onboarding-farm" class="app-view auth-center-wrapper">
+                <div class="w-full max-w-md mx-auto space-y-5">
+                    <div class="text-center">
+                        <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary mx-auto mb-2 flex items-center justify-center shadow-sm">
+                            <span class="material-symbols-outlined text-[24px]">badge</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1" data-i18n="tellAboutFarm">Farmer Details</h1>
+                        <p class="text-xs sm:text-sm text-on-surface-variant" data-i18n="tellAboutFarmSub">Enter your details to personalize your smart farm dashboard & recommendations.</p>
+                    </div>
+
+                    <!-- Personal Information Card: Name & Age -->
+                    <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow space-y-4 border border-surface-container-high">
+                        <h2 class="text-xs uppercase tracking-wider text-secondary font-bold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">person</span>
+                            <span data-i18n="personalInfo">Personal Information</span>
+                        </h2>
+
+                        <!-- Full Name -->
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-bold text-on-surface-variant" data-i18n="fullName">Full Name *</label>
+                            <div class="flex items-center gap-2.5 border-2 border-secondary/30 focus-within:border-secondary rounded-xl px-3.5 py-2.5 bg-surface transition-colors">
+                                <span class="material-symbols-outlined text-secondary text-[20px]">account_circle</span>
+                                <input id="farmer-name-input" type="text" placeholder="Enter your full name" class="w-full bg-transparent text-sm text-primary font-bold border-none focus:ring-0 outline-none"/>
+                            </div>
+                        </div>
+
+                        <!-- Age & Pincode Grid -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="age">Age (Years) *</label>
+                                <div class="flex items-center gap-2 border-2 border-secondary/30 focus-within:border-secondary rounded-xl px-3 py-2.5 bg-surface transition-colors">
+                                    <span class="material-symbols-outlined text-secondary text-[18px]">calendar_today</span>
+                                    <input id="farmer-age-input" type="number" min="18" max="100" placeholder="e.g. 35" class="w-full bg-transparent text-sm text-primary font-bold border-none focus:ring-0 outline-none"/>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="pincode">Pincode *</label>
+                                <div class="flex items-center gap-2 border-2 border-secondary/30 focus-within:border-secondary rounded-xl px-3 py-2.5 bg-surface transition-colors">
+                                    <span class="material-symbols-outlined text-secondary text-[18px]">pin_drop</span>
+                                    <input id="farmer-pincode-input" type="text" maxlength="6" placeholder="e.g. 500081" class="w-full bg-transparent text-sm text-primary font-bold border-none focus:ring-0 outline-none tracking-wider"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Area / Village / Region -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="areaVillage">Area / Village / Region *</label>
+                                <button id="gps-detect-btn" type="button" class="text-[11px] text-secondary font-bold flex items-center gap-1 hover:underline">
+                                    <span class="material-symbols-outlined text-[14px]">my_location</span>
+                                    <span data-i18n="detectGps">Detect GPS</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2.5 border-2 border-secondary/30 focus-within:border-secondary rounded-xl px-3.5 py-2.5 bg-surface transition-colors">
+                                <span class="material-symbols-outlined text-secondary text-[20px]">location_on</span>
+                                <input id="farmer-area-input" type="text" placeholder="e.g. Warangal, Telangana" class="w-full bg-transparent text-sm text-primary font-bold border-none focus:ring-0 outline-none"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Farm Details Card: Land Size & Soil Type -->
+                    <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow space-y-4 border border-surface-container-high">
+                        <h2 class="text-xs uppercase tracking-wider text-secondary font-bold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">landscape</span>
+                            <span data-i18n="farmSoilProfile">Farm & Soil Profile</span>
+                        </h2>
+
+                        <!-- Land Size Stepper -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-on-surface-variant" data-i18n="landSize">Land Size (Acres)</label>
+                            <div class="flex items-center justify-between border-2 border-secondary/40 rounded-xl overflow-hidden bg-surface h-12">
+                                <button id="farm-land-dec" type="button" class="w-12 h-full flex items-center justify-center bg-surface-container hover:bg-surface-variant text-primary transition-colors">
+                                    <span class="material-symbols-outlined">remove</span>
+                                </button>
+                                <input id="farm-land-size-input" type="number" min="1" max="500" placeholder="e.g. 5" class="flex-1 min-w-0 text-center text-xl font-bold text-primary bg-transparent border-none focus:ring-0 outline-none"/>
+                                <button id="farm-land-inc" type="button" class="w-12 h-full flex items-center justify-center bg-surface-container hover:bg-surface-variant text-primary transition-colors">
+                                    <span class="material-symbols-outlined">add</span>
+                                </button>
+                            </div>
+
+                            <div class="flex gap-1.5 flex-wrap pt-0.5">
+                                <button type="button" class="quick-acre-btn px-2.5 py-1 rounded-full bg-surface-variant text-on-surface text-[11px] font-bold hover:bg-secondary hover:text-on-secondary transition-colors" data-acres="1">1 Acre</button>
+                                <button type="button" class="quick-acre-btn px-2.5 py-1 rounded-full bg-surface-variant text-on-surface text-[11px] font-bold hover:bg-secondary hover:text-on-secondary transition-colors" data-acres="2">2 Acres</button>
+                                <button type="button" class="quick-acre-btn px-2.5 py-1 rounded-full bg-surface-variant text-on-surface text-[11px] font-bold hover:bg-secondary hover:text-on-secondary transition-colors" data-acres="5">5 Acres</button>
+                                <button type="button" class="quick-acre-btn px-2.5 py-1 rounded-full bg-surface-variant text-on-surface text-[11px] font-bold hover:bg-secondary hover:text-on-secondary transition-colors" data-acres="10">10 Acres</button>
+                                <button type="button" class="quick-acre-btn px-2.5 py-1 rounded-full bg-surface-variant text-on-surface text-[11px] font-bold hover:bg-secondary hover:text-on-secondary transition-colors" data-acres="50">50 Acres</button>
+                            </div>
+                        </div>
+
+                        <!-- Soil Profile -->
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-bold text-on-surface-variant" data-i18n="soilType">Soil Type</label>
+                            <select id="farm-soil-select" class="w-full bg-surface border-2 border-secondary/30 rounded-xl p-2.5 text-sm font-bold text-primary focus:border-secondary focus:ring-0">
+                                <option value="Alluvial Loam" selected>Alluvial Loam (High Fertility)</option>
+                                <option value="Black Cotton Soil">Black Cotton Soil (Deep Regur)</option>
+                                <option value="Red Sandy Loam">Red Sandy Loam</option>
+                                <option value="Clayey Wet Soil">Clayey Wet Soil (Paddy)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="onboard-farm-next-btn" type="button" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <span data-i18n="continueToCrops">CONTINUE TO CROP SELECTION</span>
+                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                </div>
+            </section>
+

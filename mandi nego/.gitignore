@@ -1,0 +1,22 @@
+# Dependencies & Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated/Runtime Artifacts (keep trained model or retrain via script)
+ml-service/models/*.tmp
+backend/coverage/

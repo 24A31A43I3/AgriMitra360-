@@ -1,0 +1,79 @@
+            <!-- ================================================================= -->
+            <!-- 5. VIEW: ONBOARDING - CROP SELECTION -->
+            <!-- ================================================================= -->
+            <section id="view-onboarding-crops" class="app-view auth-center-wrapper">
+                <div class="w-full max-w-lg mx-auto space-y-6">
+                    <div class="text-center">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1.5" data-i18n="whatGrowing">Select Crops</h1>
+                        <p class="text-sm text-on-surface-variant" data-i18n="whatGrowingSub">Select your primary crops to tailor your insights.</p>
+                    </div>
+
+                    <!-- Bento Grid for Crops -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Cotton -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Cotton">
+                            <div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">spa</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Cotton</span>
+                        </button>
+
+                        <!-- Wheat -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Wheat">
+                            <div class="w-14 h-14 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]">grass</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Wheat</span>
+                        </button>
+
+                        <!-- Rice / Paddy -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Rice / Paddy">
+                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]">grain</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Rice / Paddy</span>
+                        </button>
+
+                        <!-- Sugarcane -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Sugarcane">
+                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]">nature</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Sugarcane</span>
+                        </button>
+
+                        <!-- Maize / Corn -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Maize">
+                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]">compost</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Maize / Corn</span>
+                        </button>
+
+                        <!-- Chilli -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Chilli">
+                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[30px]">local_florist</span>
+                            </div>
+                            <span class="text-sm font-bold text-primary">Chilli / Pepper</span>
+                        </button>
+                    </div>
+
+                    <!-- Growth Stage Selector -->
+                    <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow space-y-3">
+                        <label class="block text-xs uppercase tracking-wider text-on-surface-variant font-bold" data-i18n="cropStage">Current Crop Stage</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Sowing / Germination">Sowing</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Vegetative Growth">Vegetative</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border-2 border-secondary bg-secondary-container text-on-secondary-container text-xs font-bold text-center" data-stage="Flowering Stage">Flowering (Active)</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Harvesting / Mature">Harvesting</button>
+                        </div>
+                    </div>
+
+                    <button id="complete-onboarding-btn" class="w-full bg-secondary hover:bg-secondary/90 text-on-secondary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <span data-i18n="saveAndStart">SAVE & START FARMING</span>
+                        <span class="material-symbols-outlined text-[18px]">eco</span>
+                    </button>
+                </div>
+            </section>
+

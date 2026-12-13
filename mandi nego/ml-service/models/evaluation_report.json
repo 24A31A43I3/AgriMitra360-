@@ -1,0 +1,117 @@
+{
+  "model_version": "2.0.0",
+  "trained_at": "2026-12-13T03:22:24.871935+00:00",
+  "dataset_source": "DEMO_SYNTHETIC_APMC",
+  "is_demo_data": true,
+  "demand_score_scale": "0.0-1.0",
+  "dataset_note": "Evaluated chronologically and on unseen mandis using synthetic demo data. Metrics do not represent real-world live APMC accuracy.",
+  "total_records": 6000,
+  "train_records": 4800,
+  "test_records": 1200,
+  "features": [
+    "commodity",
+    "variety",
+    "grade",
+    "state",
+    "mandi",
+    "distance_km",
+    "arrivals_qtl",
+    "buyer_demand_score"
+  ],
+  "target": "modal_price",
+  "chronological_models_compared": {
+    "BaselineDummyMean": {
+      "mae": 2504.91,
+      "rmse": 3347.44,
+      "r2": -0.0006,
+      "p90_abs_error": 6620.37
+    },
+    "GradientBoostingRegressor": {
+      "mae": 148.85,
+      "rmse": 220.06,
+      "r2": 0.9957,
+      "p90_abs_error": 343.08
+    },
+    "RandomForestRegressor": {
+      "mae": 145.4,
+      "rmse": 213.05,
+      "r2": 0.9959,
+      "p90_abs_error": 332.76
+    }
+  },
+  "selected_model": "RandomForestRegressor",
+  "selected_metrics": {
+    "mae": 145.4,
+    "rmse": 213.05,
+    "r2": 0.9959,
+    "p90_abs_error": 332.76
+  },
+  "unseen_mandi_metrics": {
+    "mae": 144.51,
+    "rmse": 205.71,
+    "r2": 0.9956,
+    "p90_abs_error": 327.65
+  },
+  "per_commodity_metrics": {
+    "Cotton": {
+      "mae": 234.03,
+      "rmse": 275.41,
+      "r2": 0.8156,
+      "p90_abs_error": 416.71
+    },
+    "Dry Red Chilli": {
+      "mae": 396.71,
+      "rmse": 476.95,
+      "r2": 0.8333,
+      "p90_abs_error": 784.58
+    },
+    "Maize": {
+      "mae": 70.82,
+      "rmse": 81.89,
+      "r2": 0.8457,
+      "p90_abs_error": 126.89
+    },
+    "Mustard": {
+      "mae": 176.99,
+      "rmse": 216.98,
+      "r2": 0.8183,
+      "p90_abs_error": 361.14
+    },
+    "Onion": {
+      "mae": 68.6,
+      "rmse": 80.08,
+      "r2": 0.8125,
+      "p90_abs_error": 127.41
+    },
+    "Paddy (Basmati)": {
+      "mae": 118.94,
+      "rmse": 142.43,
+      "r2": 0.8209,
+      "p90_abs_error": 236.83
+    },
+    "Paddy (Common)": {
+      "mae": 74.41,
+      "rmse": 89.07,
+      "r2": 0.8654,
+      "p90_abs_error": 142.34
+    },
+    "Soybean": {
+      "mae": 152.6,
+      "rmse": 175.66,
+      "r2": 0.8182,
+      "p90_abs_error": 276.17
+    },
+    "Tomato": {
+      "mae": 55.06,
+      "rmse": 66.89,
+      "r2": 0.8199,
+      "p90_abs_error": 102.93
+    },
+    "Wheat": {
+      "mae": 80.56,
+      "rmse": 96.33,
+      "r2": 0.8158,
+      "p90_abs_error": 157.58
+    }
+  }
+}

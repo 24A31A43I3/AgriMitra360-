@@ -1,0 +1,190 @@
+            <!-- ================================================================= -->
+            <!-- 8. VIEW: AI CROP HEALTH DOCTOR -->
+            <!-- ================================================================= -->
+            <section id="view-ai" class="app-view space-y-5">
+                <!-- Header & Upload Card -->
+                <div class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 sm:p-6 card-shadow border border-surface-container-high space-y-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
+                            <span class="material-symbols-outlined text-[26px]">biotech</span>
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-primary leading-tight" data-i18n="aiDoctor">AI Crop Doctor</h2>
+                            <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">Capture or upload any crop leaf photo. Our AI Doctor detects plant diseases, analyzes necrotic cell lesions, and delivers instant organic &amp; chemical prescriptions.</p>
+                        </div>
+                    </div>
+
+                    <!-- Crop Filter -->
+                    <div class="space-y-1.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <label for="ai-crop-select-filter" class="text-xs font-bold text-primary">Target Crop (Optional)</label>
+                            <span class="text-[11px] text-on-surface-variant">Choose plant or let AI auto-detect from leaf morphology</span>
+                        </div>
+                        <select id="ai-crop-select-filter" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none">
+                            <option value="">🔍 Auto-Detect Plant Species &amp; Disease (100% Accuracy)</option>
+                            <option value="Rice">Rice / Paddy</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Wheat">Wheat</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Potato">Potato</option>
+                            <option value="Maize">Maize / Corn</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Chilli">Chilli / Pepper</option>
+                            <option value="Apple">Apple</option>
+                            <option value="Grape">Grape</option>
+                        </select>
+                    </div>
+
+                    <!-- Dropzone & Action Buttons -->
+                    <div id="ai-dropzone-box" class="border-2 border-dashed border-secondary/40 rounded-2xl p-6 sm:p-8 text-center bg-surface/60 hover:border-secondary transition-colors flex flex-col items-center justify-center space-y-3">
+                        <input id="ai-photo-file-input" type="file" accept="image/*" class="hidden"/>
+                        <div class="w-14 h-14 rounded-full bg-primary-container/15 text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[30px]">add_a_photo</span>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-sm font-bold text-primary" data-i18n="uploadOrCapture">Upload or Capture Leaf Photo</p>
+                            <p class="text-xs text-on-surface-variant">Supports JPG, PNG, WebP • Drag &amp; drop or use buttons below</p>
+                        </div>
+                        <div class="flex items-center justify-center gap-3 flex-wrap pt-1">
+                            <button id="ai-camera-btn" type="button" class="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                                <span data-i18n="liveCameraScan">Live Camera Scan</span>
+                            </button>
+                            <button id="ai-upload-btn" type="button" class="px-5 py-2.5 rounded-full bg-secondary-container hover:bg-secondary hover:text-on-secondary text-on-secondary-container text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                                <span data-i18n="uploadLeafImage">Upload Leaf Image</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scan In Progress Overlay -->
+                <div id="ai-scan-in-progress-view" class="hidden bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-6 card-shadow border border-secondary/40 text-center space-y-4">
+                    <div class="relative w-32 h-32 mx-auto rounded-2xl overflow-hidden border-2 border-secondary shadow-md">
+                        <img id="ai-scan-preview-img" src="" alt="Scanning leaf" class="w-full h-full object-cover"/>
+                        <div class="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-white text-[36px] animate-spin">progress_activity</span>
+                        </div>
+                    </div>
+                    <p id="ai-scan-status-text" class="text-sm font-bold text-primary">Analyzing leaf morphology &amp; chlorophyll...</p>
+                </div>
+
+                <!-- Diagnosis Result Card -->
+                <div id="ai-diagnosis-result-card" class="hidden bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 sm:p-6 card-shadow border border-surface-container-high space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <!-- Leaf Visual + Pixel Telemetry -->
+                        <div class="space-y-3">
+                            <div class="relative rounded-2xl overflow-hidden border border-surface-container-high aspect-square bg-surface">
+                                <img id="diagnosis-leaf-img" src="" alt="Diagnosed leaf" class="w-full h-full object-cover"/>
+                                <div id="diagnosis-lesion-overlay" class="absolute inset-0 pointer-events-none"></div>
+                                <span id="diagnosis-lesion-tag" class="absolute top-2.5 left-2.5 bg-error text-on-error text-[10px] font-bold px-2 py-0.5 rounded">Lesion Detected</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-surface rounded-xl p-2 border border-surface-container">
+                                    <span class="block text-[10px] text-on-surface-variant font-bold">Chlorophyll</span>
+                                    <span id="diagnosis-chlorophyll-val" class="text-xs font-extrabold text-primary">--</span>
+                                </div>
+                                <div class="bg-surface rounded-xl p-2 border border-surface-container">
+                                    <span class="block text-[10px] text-on-surface-variant font-bold">Lesion</span>
+                                    <span id="diagnosis-lesion-val" class="text-xs font-extrabold text-error">--</span>
+                                </div>
+                                <div class="bg-surface rounded-xl p-2 border border-surface-container">
+                                    <span class="block text-[10px] text-on-surface-variant font-bold">Resolution</span>
+                                    <span id="diagnosis-res-val" class="text-xs font-extrabold text-primary">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Diagnosis Details & Prescriptions -->
+                        <div class="md:col-span-2 space-y-4">
+                            <div class="flex items-start justify-between gap-3 flex-wrap">
+                                <div class="flex items-center gap-3">
+                                    <div id="diagnosis-severity-icon-wrap" class="w-12 h-12 rounded-2xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[26px]">coronavirus</span>
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span id="diagnosis-crop-name" class="text-xs font-bold text-secondary uppercase tracking-wider">Crop</span>
+                                            <span id="diagnosis-severity-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">Action Required</span>
+                                        </div>
+                                        <h3 id="diagnosis-disease-name" class="text-base sm:text-lg font-bold text-error">Disease Name</h3>
+                                    </div>
+                                </div>
+                                <span id="diagnosis-confidence-badge" class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">verified</span>
+                                    <span>--% Confidence</span>
+                                </span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div class="bg-surface rounded-xl p-3 border border-surface-container space-y-1">
+                                    <span class="font-bold text-primary block">Symptoms &amp; Visual Signs</span>
+                                    <p id="diagnosis-symptoms-text" class="text-on-surface-variant leading-relaxed">--</p>
+                                </div>
+                                <div class="bg-surface rounded-xl p-3 border border-surface-container space-y-1">
+                                    <span class="font-bold text-primary block">Root Cause</span>
+                                    <p id="diagnosis-cause-text" class="text-on-surface-variant leading-relaxed">--</p>
+                                </div>
+                                <div class="bg-secondary-container/25 rounded-xl p-3 border border-secondary/30 space-y-1">
+                                    <span class="font-bold text-secondary block">Organic Prescription</span>
+                                    <p id="diagnosis-organic-text" class="text-primary leading-relaxed">--</p>
+                                </div>
+                                <div class="bg-surface rounded-xl p-3 border border-surface-container space-y-1">
+                                    <span class="font-bold text-primary block">Chemical Prescription</span>
+                                    <p id="diagnosis-chemical-text" class="text-on-surface-variant leading-relaxed">--</p>
+                                </div>
+                            </div>
+
+                            <!-- Agronomic Context -->
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                <div class="bg-surface rounded-xl p-2.5 border border-surface-container">
+                                    <span class="text-[10px] text-on-surface-variant block">Field Temp</span>
+                                    <span id="diagnosis-agri-temp" class="font-bold text-primary">--</span>
+                                </div>
+                                <div class="bg-surface rounded-xl p-2.5 border border-surface-container">
+                                    <span class="text-[10px] text-on-surface-variant block">Soil pH</span>
+                                    <span id="diagnosis-agri-ph" class="font-bold text-primary">--</span>
+                                </div>
+                                <div class="bg-surface rounded-xl p-2.5 border border-surface-container">
+                                    <span class="text-[10px] text-on-surface-variant block">NPK Balance</span>
+                                    <span id="diagnosis-agri-npk" class="font-bold text-primary">--</span>
+                                </div>
+                            </div>
+
+                            <!-- Top 5 Model Predictions -->
+                            <div id="diagnosis-top5-box" class="hidden bg-surface rounded-xl p-3 border border-surface-container space-y-2">
+                                <span class="text-xs font-bold text-primary block">Top Differential Predictions</span>
+                                <div id="diagnosis-top5-list" class="space-y-1.5"></div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex items-center gap-2.5 flex-wrap pt-1">
+                                <button id="diagnosis-get-treatment-btn" type="button" class="px-4 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                                    <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+                                    <span data-i18n="buyTreatment">Buy Treatment</span>
+                                </button>
+                                <button id="diagnosis-ask-doctor-btn" type="button" class="px-4 py-2.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">chat</span>
+                                    <span data-i18n="askAiAgronomist">Ask AI Agronomist</span>
+                                </button>
+                                <button id="diagnosis-listen-btn" type="button" class="px-4 py-2.5 rounded-full bg-surface-variant text-primary text-xs font-bold flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px]">volume_up</span>
+                                    <span data-i18n="listenLabel">Listen</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Scans -->
+                <div class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 card-shadow border border-surface-container-high space-y-3">
+                    <h3 class="text-base font-bold text-primary flex items-center gap-2">
+                        <span class="material-symbols-outlined text-secondary text-[20px]">history</span>
+                        <span data-i18n="recentLeafScans">Recent Leaf Scans</span>
+                    </h3>
+                    <div id="ai-recent-scans-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Injected dynamically via app.js -->
+                    </div>
+                </div>
+            </section>
+

@@ -1,0 +1,183 @@
+            <!-- ================================================================= -->
+            <!-- 6. VIEW: FARMER HOME DASHBOARD (SMART IRRIGATION HUB) -->
+            <!-- ================================================================= -->
+            <section id="view-home" class="app-view">
+<!-- AGRIMITRA HOME: START (everything inside #agri-home is self-contained) -->
+<div id="agri-home" class="am-home am-loading">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="am-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="am-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="am-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.500 8.500a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="am-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></symbol><symbol id="am-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M2 3h3l2.500 12h11.500l2-8H6"/></symbol><symbol id="am-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="am-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="am-power" viewBox="0 0 24 24"><path d="M12 2v10M18.400 6.600a9 9 0 1 1-12.800 0"/></symbol><symbol id="am-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-6-9-7-12.500C11 6 5 11 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="am-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol><symbol id="am-scan" viewBox="0 0 24 24"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><path d="M8 15c0-5 3-7 8-7 0 5-3 8-8 7Z"/></symbol></svg>
+
+  <main class="am-wrap">
+    <div class="am-banner" data-bind="banner" role="status" hidden></div>
+
+    <!-- FARM HEADER -->
+    <section class="am-hero" aria-labelledby="am-greeting">
+      <div class="am-hero__who">
+        <div class="am-avatar am-avatar--lg" data-bind="avatar"><span data-bind="initials"></span></div>
+        <div>
+          <h1 id="am-greeting" data-bind="greeting">Welcome</h1>
+          <p data-bind="location">Loading your farm</p>
+          <dl class="am-facts">
+            <div><dt data-i18n="homeCropLabel">Crop</dt><dd data-bind="crop">--</dd></div>
+            <div><dt data-i18n="homeAreaLabel">Area</dt><dd data-bind="area">--</dd></div>
+            <div><dt data-i18n="homeStageLabel">Growth stage</dt><dd data-bind="stage">--</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="am-hero__field">
+        <label for="am-field" data-i18n="homeSelectedField">Selected field</label>
+        <select id="am-field" data-act="field"></select>
+        <p class="am-live" data-bind="device" data-state="unknown">Checking smart pump</p>
+      </div>
+    </section>
+
+    <!-- LIVE CONDITIONS -->
+    <section class="am-readings" aria-label="Live farm conditions">
+      <article class="am-card am-reading am-reading--moisture" data-card="moisture">
+        <button type="button" class="am-reading__open" data-detail="moisture" aria-label="Show Soil moisture history"></button>
+        <header><h3 data-i18n="soilMoisture">Soil moisture</h3><span class="am-chip" data-bind="moisture-state">No data</span></header>
+        <div class="am-reading__body">
+          <div class="am-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="am-ring__track"/><circle cx="60" cy="60" r="50" class="am-ring__value" data-bind="moisture-ring" pathLength="100"/></svg>
+            <p class="am-big"><span data-bind="moisture">--</span><small>%</small></p></div>
+        </div>
+        <p class="am-sub" data-bind="moisture-note">Threshold not set</p>
+        <footer><span class="am-conn" data-bind="moisture-conn">Waiting</span><span data-bind="moisture-time">Not updated</span></footer>
+      </article>
+      <article class="am-card am-reading am-reading--temperature" data-card="temperature">
+        <button type="button" class="am-reading__open" data-detail="temperature" aria-label="Show Soil temperature history"></button>
+        <header><h3 data-i18n="homeSoilTemp">Soil temperature</h3><span class="am-chip" data-bind="temperature-state">No data</span></header>
+        <div class="am-reading__body">
+          <p class="am-big"><span data-bind="temperature">--</span><small>°C</small></p>
+          <div class="am-thermo" aria-hidden="true"><i data-bind="thermo"></i></div>
+        </div>
+        <p class="am-sub" data-bind="temperature-note">Optimal range not set</p>
+        <footer><span class="am-conn" data-bind="temperature-conn">Waiting</span><span data-bind="temperature-time">Not updated</span></footer>
+      </article>
+      <article class="am-card am-reading am-reading--humidity" data-card="humidity">
+        <button type="button" class="am-reading__open" data-detail="humidity" aria-label="Show Humidity and weather history"></button>
+        <header><h3 data-i18n="homeHumidityWeather">Humidity and weather</h3><span class="am-chip" data-bind="humidity-state">No data</span></header>
+        <div class="am-reading__body">
+          <p class="am-big"><span data-bind="humidity">--</span><small>%</small></p>
+          <div class="am-sky" data-bind="sky" data-sky="unknown" aria-hidden="true"><b class="am-sun"></b><b class="am-cloud"></b><i></i><i></i><i></i></div>
+        </div>
+        <p class="am-sub"><span data-bind="condition">Weather unavailable</span><br><span data-bind="rain-prob">Rain chance unknown</span></p>
+        <footer><span class="am-conn" data-bind="humidity-conn">Waiting</span><span data-bind="humidity-time">Not updated</span></footer>
+      </article>
+      <article class="am-card am-reading am-reading--water" data-card="water">
+        <button type="button" class="am-reading__open" data-detail="water" aria-label="Show Water used today history"></button>
+        <header><h3 data-i18n="homeWaterUsed">Water used today</h3><span class="am-chip" data-bind="water-state">No data</span></header>
+        <div class="am-reading__body">
+          <p class="am-big"><span data-bind="water">--</span><small>L</small></p>
+          <div class="am-tank" aria-hidden="true"><i data-bind="tank"></i></div>
+        </div>
+        <p class="am-sub" data-bind="water-note">Flow and runtime unavailable</p>
+        <footer><span class="am-conn" data-bind="water-conn">Waiting</span><span data-bind="water-time">Not updated</span></footer>
+      </article>
+    </section>
+
+    <!-- IRRIGATION -->
+    <div class="am-irrigation">
+      <section class="am-control" aria-labelledby="am-control-title">
+        <header>
+          <div><h2 id="am-control-title" data-i18n="homeIrrigationControl">Irrigation control</h2><p data-bind="pump-field">No field selected</p></div>
+          <span class="am-mode" data-bind="mode">Manual mode</span>
+        </header>
+        <div class="am-rig" data-bind="rig" data-on="false">
+          <svg viewBox="0 0 600 190" role="img" aria-label="Water pipe from pump to field">
+            <path class="am-ground" d="M0 172Q300 152 600 172V190H0Z"/>
+            <rect class="am-tankbox" x="18" y="62" width="86" height="100" rx="14"/><path class="am-tankwater" d="M24 100q18-9 37 0t37 0v56H24Z"/>
+            <path class="am-pipe" d="M104 140H190M270 140H360V66H548V96M424 66v30M486 66v30"/>
+            <path class="am-flow" d="M104 140H190M270 140H360V66H548V96M424 66v30M486 66v30"/>
+            <circle class="am-pumpbody" cx="230" cy="138" r="40"/>
+            <g class="am-rotor"><path d="M230 138V112M230 138l23 13M230 138l-23 13"/></g>
+            <g class="am-spray"><circle cx="424" cy="106" r="4"/><circle cx="486" cy="106" r="4"/><circle cx="548" cy="106" r="4"/></g>
+            <g class="am-crops"><path d="M424 162v-26m0 8q-18 0-20-16 18 0 20 16m0-6q18-2 20-18-18 2-20 18"/><path d="M486 160v-26m0 8q-18 0-20-16 18 0 20 16m0-6q18-2 20-18-18 2-20 18"/><path d="M548 162v-26m0 8q-18 0-20-16 18 0 20 16m0-6q18-2 20-18-18 2-20 18"/></g>
+          </svg>
+        </div>
+        <dl class="am-stats">
+          <div><dt data-i18n="homeFlowNow">Flow now</dt><dd data-bind="flow">--</dd></div>
+          <div><dt data-i18n="homeRuntime">Runtime</dt><dd data-bind="runtime">--</dd></div>
+          <div><dt data-i18n="homeSafetyCutoff">Safety cutoff</dt><dd data-bind="cutoff">--</dd></div>
+          <div><dt data-i18n="homeDevice">Device</dt><dd data-bind="device-short">--</dd></div>
+        </dl>
+        <div class="am-cutbar" aria-hidden="true"><i data-bind="cutbar"></i></div>
+        <button type="button" class="am-pumpbtn" data-act="pump" disabled><svg class="am-icon" aria-hidden="true"><use href="#am-power"/></svg><span data-bind="pump-label">START PUMP</span></button>
+        <p class="am-hint" data-bind="pump-hint" aria-live="polite">Waiting for pump status</p>
+      </section>
+
+      <section class="am-card am-auto" aria-labelledby="am-auto-title">
+        <header>
+          <div><h2 id="am-auto-title" data-i18n="homeAutoTitle">Smart auto-irrigation</h2><p data-bind="auto-field">No field selected</p></div>
+          <button type="button" class="am-switch" role="switch" aria-checked="false" aria-label="Auto-irrigation" data-act="auto" disabled><i></i></button>
+        </header>
+        <p class="am-reason" data-bind="auto-reason" data-state="unknown">Waiting for irrigation status</p>
+
+        <div class="am-threshold">
+          <label for="am-threshold" data-i18n="homeAutoThreshold">Auto moisture threshold</label>
+          <output data-bind="threshold">--</output>
+          <div class="am-threshold__row">
+            <button type="button" data-step="-1" aria-label="Lower threshold">−</button>
+            <input type="range" id="am-threshold" data-act="threshold" disabled>
+            <button type="button" data-step="1" aria-label="Raise threshold">+</button>
+          </div>
+          <p>Current moisture: <strong data-bind="auto-moisture">--</strong></p>
+          <button type="button" class="am-btn am-btn--primary" data-act="save" hidden>Save threshold</button>
+        </div>
+
+        <div class="am-shield" data-bind="shield" data-state="unknown">
+          <svg class="am-icon" aria-hidden="true"><use href="#am-shield"/></svg>
+          <div><h3 data-bind="shield-title">Rain Forecast Shield: status not reported</h3>
+            <p data-bind="shield-msg">No forecast received yet.</p>
+            <p class="am-shield__meta" data-bind="shield-meta"></p></div>
+        </div>
+        <p class="am-last">Last automatic irrigation: <strong data-bind="auto-last">No record</strong></p>
+      </section>
+    </div>
+
+    <!-- AI FARM HEALTH + ACTIVITY -->
+    <div class="am-split">
+      <section class="am-card am-health" aria-labelledby="am-health-title">
+        <header><h2 id="am-health-title" data-i18n="homeHealthTitle">AI Farm Health Monitor</h2></header>
+        <div class="am-alerts" data-bind="alerts" tabindex="0" aria-live="polite"></div>
+      </section>
+      <section class="am-card am-activity" aria-labelledby="am-activity-title">
+        <header><h2 id="am-activity-title" data-i18n="homeActivityTitle">Farm Activity</h2><button type="button" class="am-link" data-act="all-activity" hidden>View All</button></header>
+        <ol class="am-timeline" data-bind="activity" tabindex="0"></ol>
+      </section>
+    </div>
+
+    <!-- FARM PERFORMANCE -->
+    <section class="am-card am-performance" aria-labelledby="am-perf-title">
+      <header><h2 id="am-perf-title" data-i18n="homePerfTitle">Farm Performance</h2><div class="am-seg" data-ranges role="group" aria-label="Time range"><button type="button" data-range="today" data-i18n="homeRangeToday">Today</button><button type="button" data-range="7d" data-i18n="homeRange7d">7 days</button><button type="button" data-range="30d" data-i18n="homeRange30d">30 days</button></div></header>
+      <div class="am-tabs" role="group" aria-label="Chart">
+        <button type="button" data-metric="moisture" data-i18n="soilMoisture">Soil moisture</button>
+        <button type="button" data-metric="water" data-i18n="homeMetricWater">Water use</button>
+        <button type="button" data-metric="runtime" data-i18n="homeMetricRuntime">Pump runtime</button>
+        <button type="button" data-metric="climate" data-i18n="homeMetricClimate">Temperature and humidity</button>
+        <button type="button" data-metric="irrigation" data-i18n="homeMetricIrrigation">Irrigations</button>
+      </div>
+      <div class="am-chart" data-bind="chart"></div>
+    </section>
+  
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+      <button type="button" class="p-3.5 bg-surface-container-lowest rounded-2xl card-shadow flex flex-col items-center text-center gap-2 hover:bg-surface transition-all active:scale-95 border border-surface-container-high" data-nav="field"><div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">agriculture</span></div><span class="text-xs font-bold text-primary" data-i18n="field">Smart Field</span></button>
+      <button type="button" class="p-3.5 bg-surface-container-lowest rounded-2xl card-shadow flex flex-col items-center text-center gap-2 hover:bg-surface transition-all active:scale-95 border border-surface-container-high" data-nav="ai"><div class="w-10 h-10 rounded-full bg-primary-fixed text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">psychology</span></div><span class="text-xs font-bold text-primary" data-i18n="aiDoctor">AI Crop Doctor</span></button>
+      <button type="button" class="p-3.5 bg-surface-container-lowest rounded-2xl card-shadow flex flex-col items-center text-center gap-2 hover:bg-surface transition-all active:scale-95 border border-surface-container-high" data-nav="market"><div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">shopping_bag</span></div><span class="text-xs font-bold text-primary" data-i18n="agriStore">AgriMarketplace</span></button>
+      <button type="button" class="p-3.5 bg-surface-container-lowest rounded-2xl card-shadow flex flex-col items-center text-center gap-2 hover:bg-surface transition-all active:scale-95 border border-surface-container-high" data-nav="sell"><div class="w-10 h-10 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">trending_up</span></div><span class="text-xs font-bold text-primary" data-i18n="mandiPrice">Mandi Negotiator</span></button>
+    </section>
+  </main>
+
+  <dialog class="am-dialog" data-bind="confirm" aria-labelledby="am-confirm-title">
+    <h2 id="am-confirm-title" data-bind="confirm-title"></h2>
+    <p data-bind="confirm-text"></p>
+    <div><button type="button" class="am-btn" data-confirm="no">Cancel</button><button type="button" class="am-btn am-btn--primary" data-confirm="yes"></button></div>
+  </dialog>
+  <dialog class="am-dialog am-dialog--wide" data-bind="detail" aria-labelledby="am-detail-title">
+    <header><h2 id="am-detail-title" data-bind="detail-title"></h2><button type="button" class="am-tool" data-act="close-detail" aria-label="Close"><svg class="am-icon" aria-hidden="true"><use href="#am-x"/></svg></button></header>
+    <div class="am-seg" data-ranges role="group" aria-label="Time range"><button type="button" data-range="today" data-i18n="homeRangeToday">Today</button><button type="button" data-range="7d" data-i18n="homeRange7d">7 days</button><button type="button" data-range="30d" data-i18n="homeRange30d">30 days</button></div>
+    <div class="am-chart" data-bind="detail-chart"></div>
+  </dialog>
+  <div class="am-toasts" data-bind="toasts" aria-live="assertive"></div>
+</div>
+<!-- AGRIMITRA HOME: END -->
+            </section>
+

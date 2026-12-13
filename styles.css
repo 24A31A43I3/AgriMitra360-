@@ -1,0 +1,1078 @@
+/* AgriMitra 360° - Core Styling, Animations & Design System */
+
+:root {
+    --primary: #103d2a;
+    --on-primary: #ffffff;
+    --primary-container: #17553a;
+    --on-primary-container: #bfdcc9;
+    --inverse-primary: #a5d0b9;
+    --primary-fixed: #dcf4e6;
+    --primary-fixed-dim: #a5d0b9;
+    --secondary: #10a36a;
+    --on-secondary: #ffffff;
+    --secondary-container: #dcf4e6;
+    --on-secondary-container: #0b6b43;
+    --secondary-fixed-dim: #86d7ad;
+    --tertiary: #6b4000;
+    --tertiary-container: #fff2d6;
+    --on-tertiary-container: #b86e00;
+    --tertiary-fixed-dim: #f0a92e;
+    --surface: #f7f6f0;
+    --surface-dim: #dfe6dc;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f4f5ef;
+    --surface-container: #eef1ec;
+    --surface-container-high: #dfe6dc;
+    --surface-container-highest: #d5ded2;
+    --on-surface: #14261c;
+    --on-surface-variant: #5c6f63;
+    --inverse-surface: #103d2a;
+    --inverse-on-surface: #f7f6f0;
+    --outline: #5c6f63;
+    --outline-variant: #dfe6dc;
+    --error: #c0362c;
+    --on-error: #ffffff;
+    --error-container: #fde8e5;
+    --on-error-container: #93000a;
+    --ai-indigo: #4f46e5;
+    --ai-indigo-transparent: rgba(79, 70, 229, 0.35);
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-card: 22px;
+    --radius-full: 9999px;
+    
+    --shadow-soft: 0 1px 2px rgba(16, 61, 42, 0.06), 0 18px 40px -26px rgba(16, 61, 42, 0.28);
+    --shadow-elevated: 0 8px 32px rgba(16, 61, 42, 0.14);
+    --shadow-ai: 0 0 24px rgba(79, 70, 229, 0.35);
+    --shadow-glow: 0 0 35px rgba(16, 163, 106, 0.25);
+}
+
+/* Base resets & typography */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Material Symbols configuration */
+.material-symbols-outlined {
+    font-family: 'Material Symbols Outlined' !important;
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-outlined.fill {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Glassmorphism & Card Surfaces aligned with AgriMitra Home */
+.eco-glass {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid #dfe6dc;
+}
+
+.ai-glass {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(79, 70, 229, 0.28);
+}
+
+.dark-glass {
+    background: rgba(16, 61, 42, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(220, 244, 230, 0.2);
+}
+
+.card-shadow {
+    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--outline-variant);
+}
+
+.elevated-shadow {
+    box-shadow: var(--shadow-elevated);
+}
+
+/* Gradients */
+.fab-gradient {
+    background: linear-gradient(135deg, #17553a 0%, #103d2a 100%);
+}
+
+.ai-fab-gradient {
+    background: linear-gradient(135deg, #4f46e5 0%, #1b4332 100%);
+}
+
+.hero-gradient {
+    background: radial-gradient(circle at 50% 30%, rgba(161, 244, 200, 0.35) 0%, rgba(249, 250, 246, 1) 75%);
+}
+
+.accent-gradient-text {
+    background: linear-gradient(135deg, #012d1d 0%, #116c4a 50%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ========================================================================= */
+/* ANIMATIONS & MOVING DYNAMICS */
+/* ========================================================================= */
+
+/* Moving background blobs */
+@keyframes floatBlob1 {
+    0%, 100% {
+        transform: translate(0px, 0px) scale(1);
+    }
+    33% {
+        transform: translate(30px, -50px) scale(1.12);
+    }
+    66% {
+        transform: translate(-20px, 20px) scale(0.92);
+    }
+}
+
+@keyframes floatBlob2 {
+    0%, 100% {
+        transform: translate(0px, 0px) scale(1);
+    }
+    33% {
+        transform: translate(-40px, 30px) scale(1.08);
+    }
+    66% {
+        transform: translate(25px, -35px) scale(0.95);
+    }
+}
+
+.animate-blob-1 {
+    animation: floatBlob1 12s infinite ease-in-out;
+}
+
+.animate-blob-2 {
+    animation: floatBlob2 15s infinite ease-in-out;
+}
+
+/* Floating Card Animation */
+@keyframes floatSlow {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes floatSlowReverse {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(10px);
+    }
+}
+
+.animate-float-slow {
+    animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+    animation: floatSlowReverse 6s ease-in-out infinite;
+}
+
+/* Pulse animation */
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(161, 244, 200, 0.7);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 0 16px rgba(161, 244, 200, 0);
+        transform: scale(1.02);
+    }
+}
+
+.pulse-ring {
+    animation: pulseGlow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Circular SVG Gauge Chart */
+.circular-chart {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: var(--surface-container-highest);
+    stroke-width: 3.2;
+}
+
+.circle-fill {
+    fill: none;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.8s ease-in-out, stroke 0.4s ease;
+}
+
+/* Scanner HUD & Laser Line */
+@keyframes laserScan {
+    0% {
+        top: 0%;
+        opacity: 0.2;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        top: 96%;
+        opacity: 0.2;
+    }
+}
+
+.scanner-laser {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #a1f4c8, #4f46e5, #a1f4c8, transparent);
+    box-shadow: 0 0 14px 3px #a1f4c8;
+    animation: laserScan 2.4s infinite ease-in-out;
+    pointer-events: none;
+}
+
+.target-bracket {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: #4f46e5;
+    pointer-events: none;
+}
+
+.target-tl { top: 12px; left: 12px; border-top: 3px solid; border-left: 3px solid; }
+.target-tr { top: 12px; right: 12px; border-top: 3px solid; border-right: 3px solid; }
+.target-bl { bottom: 12px; left: 12px; border-bottom: 3px solid; border-left: 3px solid; }
+.target-br { bottom: 12px; right: 12px; border-bottom: 3px solid; border-right: 3px solid; }
+
+/* Voice Waveform Animation */
+@keyframes waveMotion {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1.3); }
+}
+
+.wave-bar {
+    animation: waveMotion 0.9s infinite ease-in-out;
+    transform-origin: bottom;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0.0s; }
+.wave-bar:nth-child(2) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3) { animation-delay: 0.3s; }
+.wave-bar:nth-child(4) { animation-delay: 0.45s; }
+.wave-bar:nth-child(5) { animation-delay: 0.2s; }
+.wave-bar:nth-child(6) { animation-delay: 0.35s; }
+.wave-bar:nth-child(7) { animation-delay: 0.1s; }
+
+/* Custom Switch Toggle */
+.toggle-checkbox {
+    display: none !important;
+}
+
+.toggle-switch-track {
+    width: 52px;
+    height: 28px;
+    background-color: var(--outline-variant);
+    border-radius: 9999px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.toggle-switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-checkbox:checked + .toggle-switch-track {
+    background-color: var(--secondary);
+}
+
+.toggle-checkbox:checked + .toggle-switch-track .toggle-switch-thumb {
+    transform: translateX(22px);
+}
+
+/* Modal & Drawer Animations */
+.modal-backdrop {
+    background: rgba(1, 45, 29, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.3s ease;
+}
+
+.drawer-slide-right {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-slide-left {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drawer-slide {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slide Sidebar for Desktop / Tablet */
+.slide-sidebar {
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Centered Auth Layout Wrapper */
+.auth-center-wrapper {
+    min-height: calc(82vh);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.app-view.auth-center-wrapper {
+    display: none;
+}
+
+.app-view.auth-center-wrapper.active {
+    display: flex;
+}
+
+/* Card Hover Micro-Interactions */
+.interactive-card {
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.interactive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-elevated);
+}
+
+.selectable-card {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid transparent;
+    cursor: pointer;
+}
+
+.selectable-card:active {
+    transform: scale(0.98);
+}
+
+.selectable-card.selected {
+    background-color: var(--secondary-container) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 4px 16px rgba(1, 45, 29, 0.12) !important;
+}
+
+/* App View Containers */
+.app-view {
+    display: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.app-view.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Toast Notifications */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    width: 90%;
+    max-width: 400px;
+}
+
+.toast {
+    pointer-events: auto;
+    background: var(--inverse-surface);
+    color: var(--inverse-on-surface);
+    padding: 12px 18px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-elevated);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    font-size: 14px;
+    animation: toastIn 0.3s ease forwards;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* AI Mandi Negotiator Styles */
+.negotiator-glow-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 253, 244, 0.95) 100%);
+    border: 2px solid rgba(17, 108, 74, 0.25);
+    box-shadow: 0 10px 30px -5px rgba(1, 45, 29, 0.1);
+}
+
+.buyer-card-winner {
+    background: linear-gradient(135deg, #ffffff 0%, #e8fbf1 100%);
+    border: 2px solid #116c4a;
+    box-shadow: 0 8px 24px rgba(17, 108, 74, 0.18);
+}
+
+.chat-bubble-ai {
+    background: #012d1d;
+    color: #ffffff;
+    border-radius: 18px 18px 18px 4px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.45;
+    box-shadow: 0 4px 12px rgba(1, 45, 29, 0.15);
+}
+
+.chat-bubble-buyer {
+    background: #f3f4f1;
+    color: #1a1c1a;
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.45;
+    border: 1px solid #e2e3e0;
+}
+
+/* Speaking Visual Feedback Pulse */
+.speaking-pulse {
+    outline: 2.5px solid #116c4a !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 16px rgba(17, 108, 74, 0.45) !important;
+    animation: speakPulseAnim 1.5s infinite ease-in-out;
+}
+
+@keyframes speakPulseAnim {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.015); }
+}
+
+/* Floating Voice Narration Volume Toggle */
+.tts-floating-widget {
+    position: fixed;
+    top: 75px;
+    right: 16px;
+    z-index: 45;
+    background: rgba(1, 45, 29, 0.92);
+    backdrop-filter: blur(12px);
+    color: #ffffff;
+    border-radius: 9999px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(1, 45, 29, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.tts-floating-widget:hover {
+    transform: scale(1.04);
+    background: #012d1d;
+}
+
+.tts-floating-widget.muted {
+    background: rgba(70, 74, 71, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Mini Audio Indicator Bar */
+.mini-wave-bar {
+    width: 3px;
+    height: 12px;
+    background: #50e49f;
+    border-radius: 9999px;
+    animation: miniWaveAnim 0.8s infinite ease-in-out;
+}
+.mini-wave-bar:nth-child(2) { animation-delay: 0.2s; height: 16px; }
+.mini-wave-bar:nth-child(3) { animation-delay: 0.4s; height: 10px; }
+
+@keyframes miniWaveAnim {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1.2); }
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+@keyframes livePing {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(80, 228, 159, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 8px rgba(80, 228, 159, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(80, 228, 159, 0);
+    }
+}
+
+.iot-live-pulse {
+    animation: livePing 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* Farmer Floating Voice Assistant Button */
+.farmer-mic-floating-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 45;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #013725, #005238);
+    color: #50e49f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 28px rgba(1, 45, 29, 0.4);
+    border: 2px solid rgba(80, 228, 159, 0.6);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.farmer-mic-floating-btn:hover {
+    transform: scale(1.1);
+    background: #005238;
+    box-shadow: 0 12px 32px rgba(1, 45, 29, 0.55);
+}
+
+.farmer-mic-floating-btn.listening {
+    background: #ba1a1a;
+    color: #ffffff;
+    border-color: #ffdad6;
+    animation: micListeningPulse 1.5s infinite;
+}
+
+@keyframes micListeningPulse {
+    0% { box-shadow: 0 0 0 0 rgba(186, 26, 26, 0.7); }
+    70% { box-shadow: 0 0 0 18px rgba(186, 26, 26, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(186, 26, 26, 0); }
+}
+
+/* Voice Assistant Modal Audio Radar Waves */
+.voice-wave-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(80, 228, 159, 0.5);
+    animation: waveRing 2s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.voice-wave-ring:nth-child(2) { animation-delay: 0.6s; }
+.voice-wave-ring:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes waveRing {
+    0% { width: 60px; height: 60px; opacity: 1; }
+    100% { width: 190px; height: 190px; opacity: 0; }
+}
+
+/* ========================================================================= */
+/* TYPOGRAPHY & SECTION REVEAL ANIMATIONS */
+/* ========================================================================= */
+
+.app-view.active .typo-hero-title,
+.app-view.active h1,
+.app-view.active h2 {
+    animation: typoRevealUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.app-view.active .typo-subtitle,
+.app-view.active p {
+    animation: typoRevealUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.app-view.active .typo-badge {
+    animation: typoBadgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.app-view.active .stagger-card-1 { animation: cardCascade 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both; }
+.app-view.active .stagger-card-2 { animation: cardCascade 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+.app-view.active .stagger-card-3 { animation: cardCascade 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+.app-view.active .stagger-card-4 { animation: cardCascade 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
+
+@keyframes typoRevealUp {
+    0% {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes typoBadgePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    60% {
+        transform: scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes cardCascade {
+    0% {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shimmer Accent on Primary Headlines */
+.typo-shimmer {
+    background: linear-gradient(120deg, #012d1d 0%, #116c4a 50%, #012d1d 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerAnim 4s ease-in-out infinite;
+}
+
+@keyframes shimmerAnim {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Number Counter Glow Pulse */
+.metric-pop {
+    animation: metricPopAnim 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes metricPopAnim {
+    0% { transform: scale(0.92); opacity: 0.6; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ========================================================================= */
+/* MARKETPLACE & FERTILIZERS ENHANCED ALIGNMENT & DESIGN */
+/* ========================================================================= */
+.product-card-premium {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.product-card-premium:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 36px -8px rgba(1, 45, 29, 0.16);
+    border-color: rgba(17, 108, 74, 0.4);
+}
+
+.product-img-wrapper {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    background: linear-gradient(180deg, #f3f4f1 0%, #eeeeeb 100%);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: hidden;
+}
+
+.product-img-wrapper img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform 0.35s ease;
+}
+
+.product-card-premium:hover .product-img-wrapper img {
+    transform: scale(1.08);
+}
+
+/* ========================================================================= */
+/* CROP CYCLE STAGE-WISE ANIMATIONS */
+/* ========================================================================= */
+.cycle-stage-card {
+    position: relative;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease,
+        opacity 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cycle-stage-card.is-entering {
+        animation: stageCardCascade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .cycle-stage-card.is-entering:nth-child(1) { animation-delay: 0.04s; }
+    .cycle-stage-card.is-entering:nth-child(2) { animation-delay: 0.08s; }
+    .cycle-stage-card.is-entering:nth-child(3) { animation-delay: 0.12s; }
+    .cycle-stage-card.is-entering:nth-child(4) { animation-delay: 0.16s; }
+    .cycle-stage-card.is-entering:nth-child(5) { animation-delay: 0.20s; }
+    .cycle-stage-card.is-entering:nth-child(6) { animation-delay: 0.24s; }
+}
+
+@keyframes stageCardCascade {
+    0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Active Stage Breathing Pulse Halo (compositor-friendly pseudo-element) */
+.cycle-stage-card.is-active-stage {
+    border-color: #116c4a !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(17, 108, 74, 0.24), 0 8px 22px -4px rgba(17, 108, 74, 0.18);
+}
+
+.cycle-stage-card.is-active-stage::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    border: 2px solid rgba(17, 108, 74, 0.42);
+    pointer-events: none;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cycle-stage-card.is-active-stage::after {
+        animation: stageActiveHalo 2.4s ease-in-out infinite;
+    }
+
+    .cycle-stage-card.is-active-stage .stage-icon-wrap {
+        animation: stageIconBounce 2.4s ease-in-out infinite;
+    }
+}
+
+@keyframes stageActiveHalo {
+    0%, 100% {
+        opacity: 0.65;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.12;
+        transform: scale(1.04);
+    }
+}
+
+@keyframes stageIconBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.06); }
+}
+
+/* Crop Cycle Progress Bar with Seamless Gradient Shimmer */
+#cycle-progress-bar-fill {
+    transition: width 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: linear-gradient(90deg, #012d1d 0%, #116c4a 25%, #20875e 50%, #116c4a 75%, #012d1d 100%);
+    background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #cycle-progress-bar-fill {
+        animation: progressShimmer 3s linear infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cycle-progress-bar-fill {
+        transition-duration: 0.15s;
+    }
+}
+
+@keyframes progressShimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+}
+
+/* Stage Detail Box Reveal Animation (triggered on stage change) */
+@media (prefers-reduced-motion: no-preference) {
+    #cycle-stage-detail-box.is-updating {
+        animation: stageDetailSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+}
+
+@keyframes stageDetailSlideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================================================= */
+/* KINETIC TYPOGRAPHY & DASHBOARD CARD REVEALS */
+/* ========================================================================= */
+
+.app-view.active .kinetic-hero-title {
+    animation: kineticTitle3D 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kineticTitle3D {
+    0% {
+        opacity: 0;
+        transform: translateY(22px) rotateX(12deg);
+        filter: blur(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg);
+        filter: blur(0);
+    }
+}
+
+.app-view.active .kinetic-greeting {
+    animation: kineticGreetingSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes kineticGreetingSlide {
+    0% {
+        opacity: 0;
+        transform: translateX(-16px);
+        filter: blur(2px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+        filter: blur(0);
+    }
+}
+
+.app-view.active .kinetic-stat-card {
+    animation: kineticCardPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.app-view.active .kinetic-stat-card:nth-child(1) { animation-delay: 0.06s; }
+.app-view.active .kinetic-stat-card:nth-child(2) { animation-delay: 0.12s; }
+.app-view.active .kinetic-stat-card:nth-child(3) { animation-delay: 0.18s; }
+.app-view.active .kinetic-stat-card:nth-child(4) { animation-delay: 0.24s; }
+
+@keyframes kineticCardPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* AI Alert Warning Card Pulse */
+.ai-alert-pulse {
+    animation: aiAlertGlow 3s ease-in-out infinite;
+}
+
+@keyframes aiAlertGlow {
+    0%, 100% {
+        box-shadow: 0 4px 16px -2px rgba(234, 88, 12, 0.15);
+    }
+    50% {
+        box-shadow: 0 8px 24px 0 rgba(234, 88, 12, 0.3);
+    }
+}
+
+/* ========================================================================= */
+/* PERFECT SIZING, CENTERING & APP-WIDE PROPORTIONS */
+/* ========================================================================= */
+
+.auth-center-wrapper {
+    min-height: calc(100vh - 160px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.app-view.auth-center-wrapper.active {
+    display: flex;
+}
+
+@media (min-height: 750px) {
+    .auth-center-wrapper {
+        min-height: calc(85vh - 70px);
+    }
+}
+
+.auth-card-container {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    border-radius: 28px;
+    background: #ffffff;
+    box-shadow: 0 16px 40px -10px rgba(1, 45, 29, 0.12), 0 0 0 1px rgba(17, 108, 74, 0.08);
+}
+
+.phone-input-field {
+    height: 54px;
+    border-radius: 18px;
+    transition: all 0.25s ease;
+}
+
+.phone-input-field:focus-within {
+    border-color: #116c4a;
+    box-shadow: 0 0 0 4px rgba(17, 108, 74, 0.12);
+}
+
+.otp-digit-input {
+    width: 48px;
+    height: 58px;
+    border-radius: 16px;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid rgba(193, 200, 194, 0.6);
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+@media (max-width: 440px) {
+    .otp-digit-input {
+        width: 38px;
+        height: 48px;
+        font-size: 18px;
+        border-radius: 12px;
+    }
+}
+
+.otp-digit-input:focus {
+    border-color: #116c4a;
+    box-shadow: 0 0 0 3px rgba(17, 108, 74, 0.15);
+    background: #fbfdfc;
+}
+
+/* Modal and Drawer max-height bounds */
+.modal-dialog-box {
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 28px;
+}
+
+/* Responsive Metric Card Uniform Sizing */
+.metric-tile {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* ========================================================================= */
+/* MOBILE VIEWPORT COMPATIBILITY (320px - 767px)                             */
+/* ========================================================================= */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+@media (max-width: 767px) {
+    /* Position floating mic cleanly above the 64px mobile bottom nav */
+    .farmer-mic-floating-btn {
+        bottom: 78px;
+        right: 14px;
+        width: 52px;
+        height: 52px;
+    }
+
+    /* Compact floating voice status pill so it never crowds mobile headers */
+    .tts-floating-widget {
+        top: 64px;
+        right: 10px;
+        padding: 4px 10px;
+        gap: 5px;
+    }
+
+    #tts-widget-text {
+        font-size: 11px;
+    }
+
+    /* Ensure modals fit comfortably inside small mobile screens */
+    .modal-dialog-box {
+        max-height: 88dvh;
+        border-radius: 22px;
+    }
+}
+
+@media (max-width: 400px) {
+    .tts-floating-widget {
+        top: 62px;
+        right: 8px;
+        padding: 4px 8px;
+    }
+}
+
+

@@ -1,0 +1,83 @@
+            <!-- 2. VIEW: ONBOARDING - AUTHENTICATION & LOGIN (Centered Alignment) -->
+            <!-- ================================================================= -->
+            <section id="view-onboarding-auth" class="app-view auth-center-wrapper">
+                <div class="w-full max-w-md mx-auto space-y-6">
+                    <!-- Step Progress Indicator -->
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="h-2 flex-1 rounded-full bg-primary"></div>
+                        <div class="h-2 flex-1 rounded-full bg-surface-variant"></div>
+                        <div class="h-2 flex-1 rounded-full bg-surface-variant"></div>
+                    </div>
+
+                    <!-- Step 2A: Phone Number Entry -->
+                    <div id="auth-step-phone" class="space-y-6">
+                        <div class="text-center">
+                            <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary mx-auto mb-3 flex items-center justify-center shadow-sm">
+                                <span class="material-symbols-outlined text-[24px]">lock</span>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1.5" data-i18n="enterMobile">Farmer Login</h1>
+                            <p class="text-sm text-on-surface-variant" data-i18n="enterMobileSub">Enter your 10-digit mobile number to proceed.</p>
+                        </div>
+
+                        <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 card-shadow space-y-5 border border-surface-container-high">
+                            <label class="block text-xs uppercase tracking-wider text-on-surface-variant font-bold">Mobile Number</label>
+                            <div class="flex items-center gap-3 border-2 border-secondary/40 focus-within:border-secondary rounded-2xl px-4 py-3.5 bg-surface transition-colors">
+                                <span class="text-primary text-lg font-bold shrink-0 whitespace-nowrap">🇮🇳 +91</span>
+                                <input id="mobile-number-input" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" data-i18n-placeholder="phonePlaceholder" class="w-full min-w-0 bg-transparent text-lg text-primary border-none focus:ring-0 outline-none font-bold tracking-wide"/>
+                            </div>
+
+                            <button id="get-otp-btn" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <span data-i18n="getOtp">GET OTP CODE</span>
+                                <span class="material-symbols-outlined text-[18px]">sms</span>
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="/" class="text-xs text-on-surface-variant hover:text-primary font-semibold inline-block">← Back to Landing Page</a>
+                        </div>
+                    </div>
+
+                    <!-- Step 2B: 4-Digit OTP Form -->
+                    <div id="auth-step-otp" class="hidden space-y-6">
+                        <div class="text-center">
+                            <div class="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container mx-auto mb-3 flex items-center justify-center shadow-sm">
+                                <span class="material-symbols-outlined text-[24px]">verified_user</span>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1.5" data-i18n="verifyNumber">Verify OTP</h1>
+                            <p class="text-sm text-on-surface-variant">
+                                OTP sent to <span id="otp-sent-phone-display" class="font-bold text-primary">+91 ...</span>
+                            </p>
+                        </div>
+
+                        <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 card-shadow text-center space-y-6 border border-surface-container-high">
+                            <div class="flex justify-center gap-2 sm:gap-2.5" id="otp-inputs-container">
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                                <input type="text" maxlength="1" inputmode="numeric" class="otp-digit-input w-10 sm:w-12 h-14 sm:h-16 text-center text-xl sm:text-2xl font-bold text-primary bg-surface border-2 border-outline-variant/60 focus:border-secondary rounded-2xl focus:ring-0 outline-none transition-all shadow-inner" />
+                            </div>
+
+                            <div class="flex flex-col items-center gap-1.5">
+                                <p class="text-sm text-on-surface-variant">Didn't receive the SMS? (India DLT / Trial)</p>
+                                <div class="flex items-center gap-3 flex-wrap justify-center">
+                                    <button id="otp-resend-btn" class="text-secondary text-sm hover:underline font-bold disabled:opacity-50" disabled data-i18n="resendOtp">Resend OTP</button>
+                                    <span class="text-outline/50">•</span>
+                                    <button id="otp-voice-call-btn" type="button" class="text-primary text-sm hover:underline font-bold flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[15px]">call</span>
+                                        <span>Call Me with OTP</span>
+                                    </button>
+                                </div>
+                                <span id="otp-timer-display" class="text-xs text-outline mt-0.5 font-mono">00:30</span>
+                            </div>
+
+                            <button id="verify-otp-btn" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <span data-i18n="verify">VERIFY & PROCEED</span>
+                                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+

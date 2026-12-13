@@ -1,0 +1,52 @@
+            <!-- ================================================================= -->
+            <!-- 3. VIEW: ONBOARDING - LANGUAGE SELECTION -->
+            <!-- ================================================================= -->
+            <section id="view-onboarding-lang" class="app-view auth-center-wrapper">
+                <div class="w-full max-w-md mx-auto space-y-6">
+                    <div class="text-center">
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1.5" data-i18n="chooseLang">Choose Language</h1>
+                        <p class="text-sm text-on-surface-variant" data-i18n="chooseLangSub">Select the language you prefer for your AgriMitra experience.</p>
+                    </div>
+
+                    <div class="flex flex-col gap-3" id="language-list">
+                        <!-- Telugu Card -->
+                        <button class="lang-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 flex items-center justify-between w-full text-left card-shadow" data-lang="te">
+                            <div class="flex flex-col">
+                                <span class="text-xl font-bold text-primary">తెలుగు</span>
+                                <span class="text-on-surface-variant text-sm">Telugu (ఆంధ్రప్రదేశ్ & తెలంగాణ)</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center check-icon opacity-0 transition-opacity">
+                                <span class="material-symbols-outlined text-[18px]">check</span>
+                            </div>
+                        </button>
+
+                        <!-- Hindi Card -->
+                        <button class="lang-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 flex items-center justify-between w-full text-left card-shadow" data-lang="hi">
+                            <div class="flex flex-col">
+                                <span class="text-xl font-bold text-primary">हिंदी</span>
+                                <span class="text-on-surface-variant text-sm">Hindi (उत्तर भारत)</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center check-icon opacity-0 transition-opacity">
+                                <span class="material-symbols-outlined text-[18px]">check</span>
+                            </div>
+                        </button>
+
+                        <!-- English Card (Default Selected) -->
+                        <button class="lang-select-card selectable-card selected bg-surface-container-lowest rounded-2xl p-4 sm:p-5 flex items-center justify-between w-full text-left card-shadow" data-lang="en">
+                            <div class="flex flex-col">
+                                <span class="text-xl font-bold text-primary">English</span>
+                                <span class="text-on-surface-variant text-sm">English (Global)</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center check-icon transition-opacity">
+                                <span class="material-symbols-outlined text-[18px]">check</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <button id="onboard-lang-next-btn" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 text-center flex items-center justify-center gap-2">
+                        <span data-i18n="continue">CONTINUE</span>
+                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    </button>
+                </div>
+            </section>
+

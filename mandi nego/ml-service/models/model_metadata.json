@@ -1,0 +1,680 @@
+{
+  "model_version": "2.0.0",
+  "trained_at": "2026-12-13T03:22:24.871935+00:00",
+  "selected_model": "RandomForestRegressor",
+  "metrics": {
+    "mae": 145.4,
+    "rmse": 213.05,
+    "r2": 0.9959,
+    "p90_abs_error": 332.76
+  },
+  "unseen_mandi_metrics": {
+    "mae": 144.51,
+    "rmse": 205.71,
+    "r2": 0.9956,
+    "p90_abs_error": 327.65
+  },
+  "per_commodity_metrics": {
+    "Cotton": {
+      "mae": 234.03,
+      "rmse": 275.41,
+      "r2": 0.8156,
+      "p90_abs_error": 416.71
+    },
+    "Dry Red Chilli": {
+      "mae": 396.71,
+      "rmse": 476.95,
+      "r2": 0.8333,
+      "p90_abs_error": 784.58
+    },
+    "Maize": {
+      "mae": 70.82,
+      "rmse": 81.89,
+      "r2": 0.8457,
+      "p90_abs_error": 126.89
+    },
+    "Mustard": {
+      "mae": 176.99,
+      "rmse": 216.98,
+      "r2": 0.8183,
+      "p90_abs_error": 361.14
+    },
+    "Onion": {
+      "mae": 68.6,
+      "rmse": 80.08,
+      "r2": 0.8125,
+      "p90_abs_error": 127.41
+    },
+    "Paddy (Basmati)": {
+      "mae": 118.94,
+      "rmse": 142.43,
+      "r2": 0.8209,
+      "p90_abs_error": 236.83
+    },
+    "Paddy (Common)": {
+      "mae": 74.41,
+      "rmse": 89.07,
+      "r2": 0.8654,
+      "p90_abs_error": 142.34
+    },
+    "Soybean": {
+      "mae": 152.6,
+      "rmse": 175.66,
+      "r2": 0.8182,
+      "p90_abs_error": 276.17
+    },
+    "Tomato": {
+      "mae": 55.06,
+      "rmse": 66.89,
+      "r2": 0.8199,
+      "p90_abs_error": 102.93
+    },
+    "Wheat": {
+      "mae": 80.56,
+      "rmse": 96.33,
+      "r2": 0.8158,
+      "p90_abs_error": 157.58
+    }
+  },
+  "demand_score_scale": "0.0-1.0",
+  "is_demo_data": true,
+  "data_source": "DEMO_SYNTHETIC_APMC",
+  "features": [
+    "commodity",
+    "variety",
+    "grade",
+    "state",
+    "mandi",
+    "distance_km",
+    "arrivals_qtl",
+    "buyer_demand_score"
+  ],
+  "commodities": [
+    "Cotton",
+    "Dry Red Chilli",
+    "Maize",
+    "Mustard",
+    "Onion",
+    "Paddy (Basmati)",
+    "Paddy (Common)",
+    "Soybean",
+    "Tomato",
+    "Wheat"
+  ],
+  "grades": [
+    "Fair Average Quality (FAQ)",
+    "Grade A Standard",
+    "Grade A+ Export Quality"
+  ],
+  "states": [
+    "Andhra Pradesh",
+    "Bihar",
+    "Chhattisgarh",
+    "Gujarat",
+    "Haryana",
+    "Karnataka",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Telangana",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal"
+  ],
+  "mandis": [
+    "Agra Mandi",
+    "Akola APMC",
+    "Aligarh Mandi",
+    "Alwar APMC",
+    "Amreli Mandi",
+    "Amritsar Market Yard",
+    "Ananthapur Mandi",
+    "Bathinda APMC",
+    "Bhopal Mandi",
+    "Bikaner Market Yard",
+    "Davangere APMC",
+    "Gajwel APMC",
+    "Gondal APMC",
+    "Guntur Mirchi Yard",
+    "Hisar Market Yard",
+    "Hubballi Mandi",
+    "Indore Mandi",
+    "Jaipur Mandi",
+    "Jalandhar Mandi",
+    "Kanpur APMC",
+    "Karnal Mandi",
+    "Khammam Mandi",
+    "Khanna Mandi",
+    "Kolar Market",
+    "Kota APMC",
+    "Kurnool APMC",
+    "Kurukshetra APMC",
+    "Lasalgaon Mandi",
+    "Ludhiana APMC",
+    "Mandsaur APMC",
+    "Mathura APMC",
+    "Nagpur APMC",
+    "Nashik Market Yard",
+    "Neemuch Market Yard",
+    "Nizamabad Mandi",
+    "Panipat APMC",
+    "Rajahmundry Market",
+    "Rajkot Market Yard",
+    "Ranebennur APMC",
+    "Regional APMC",
+    "Shimoga Mandi",
+    "Sirsa Mandi",
+    "Solapur Mandi",
+    "Sri Ganganagar Mandi",
+    "Surat Mandi",
+    "Suryapet Market Yard",
+    "Tadepalligudem APMC",
+    "Ujjain APMC",
+    "Unjha APMC",
+    "Varanasi Market Yard",
+    "Warangal APMC"
+  ],
+  "state_mandis": {
+    "Andhra Pradesh": [
+      "Ananthapur Mandi",
+      "Guntur Mirchi Yard",
+      "Kurnool APMC",
+      "Rajahmundry Market",
+      "Tadepalligudem APMC"
+    ],
+    "Bihar": [
+      "Regional APMC"
+    ],
+    "Chhattisgarh": [
+      "Regional APMC"
+    ],
+    "Gujarat": [
+      "Amreli Mandi",
+      "Gondal APMC",
+      "Rajkot Market Yard",
+      "Surat Mandi",
+      "Unjha APMC"
+    ],
+    "Haryana": [
+      "Hisar Market Yard",
+      "Karnal Mandi",
+      "Kurukshetra APMC",
+      "Panipat APMC",
+      "Sirsa Mandi"
+    ],
+    "Karnataka": [
+      "Davangere APMC",
+      "Hubballi Mandi",
+      "Kolar Market",
+      "Ranebennur APMC",
+      "Shimoga Mandi"
+    ],
+    "Madhya Pradesh": [
+      "Bhopal Mandi",
+      "Indore Mandi",
+      "Mandsaur APMC",
+      "Neemuch Market Yard",
+      "Ujjain APMC"
+    ],
+    "Maharashtra": [
+      "Akola APMC",
+      "Lasalgaon Mandi",
+      "Nagpur APMC",
+      "Nashik Market Yard",
+      "Solapur Mandi"
+    ],
+    "Odisha": [
+      "Regional APMC"
+    ],
+    "Punjab": [
+      "Amritsar Market Yard",
+      "Bathinda APMC",
+      "Jalandhar Mandi",
+      "Khanna Mandi",
+      "Ludhiana APMC"
+    ],
+    "Rajasthan": [
+      "Alwar APMC",
+      "Bikaner Market Yard",
+      "Jaipur Mandi",
+      "Kota APMC",
+      "Sri Ganganagar Mandi"
+    ],
+    "Telangana": [
+      "Gajwel APMC",
+      "Khammam Mandi",
+      "Nizamabad Mandi",
+      "Suryapet Market Yard",
+      "Warangal APMC"
+    ],
+    "Uttar Pradesh": [
+      "Agra Mandi",
+      "Aligarh Mandi",
+      "Kanpur APMC",
+      "Mathura APMC",
+      "Varanasi Market Yard"
+    ],
+    "Uttarakhand": [
+      "Regional APMC"
+    ],
+    "West Bengal": [
+      "Regional APMC"
+    ]
+  },
+  "commodity_stats": {
+    "Cotton": {
+      "varieties": [
+        "BT Cotton",
+        "DCH-32",
+        "Desi",
+        "Shankar-6"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Gujarat",
+        "Maharashtra",
+        "Punjab",
+        "Telangana"
+      ],
+      "mandis": [
+        "Akola APMC",
+        "Amreli Mandi",
+        "Amritsar Market Yard",
+        "Ananthapur Mandi",
+        "Bathinda APMC",
+        "Gajwel APMC",
+        "Gondal APMC",
+        "Guntur Mirchi Yard",
+        "Jalandhar Mandi",
+        "Khammam Mandi",
+        "Khanna Mandi",
+        "Kurnool APMC",
+        "Lasalgaon Mandi",
+        "Ludhiana APMC",
+        "Nagpur APMC",
+        "Nashik Market Yard",
+        "Nizamabad Mandi",
+        "Rajahmundry Market",
+        "Rajkot Market Yard",
+        "Solapur Mandi",
+        "Surat Mandi",
+        "Suryapet Market Yard",
+        "Tadepalligudem APMC",
+        "Unjha APMC",
+        "Warangal APMC"
+      ],
+      "avg_modal": 7162.25,
+      "avg_min": 6702.22,
+      "avg_max": 7714.09,
+      "avg_arrivals_qtl": 2266.01,
+      "avg_demand_score": 0.85
+    },
+    "Dry Red Chilli": {
+      "varieties": [
+        "334",
+        "Byadgi",
+        "Guntur Sannam",
+        "Teja"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Telangana"
+      ],
+      "mandis": [
+        "Ananthapur Mandi",
+        "Bhopal Mandi",
+        "Davangere APMC",
+        "Gajwel APMC",
+        "Guntur Mirchi Yard",
+        "Hubballi Mandi",
+        "Indore Mandi",
+        "Khammam Mandi",
+        "Kolar Market",
+        "Kurnool APMC",
+        "Mandsaur APMC",
+        "Neemuch Market Yard",
+        "Nizamabad Mandi",
+        "Rajahmundry Market",
+        "Ranebennur APMC",
+        "Shimoga Mandi",
+        "Suryapet Market Yard",
+        "Tadepalligudem APMC",
+        "Ujjain APMC",
+        "Warangal APMC"
+      ],
+      "avg_modal": 12708.92,
+      "avg_min": 11890.62,
+      "avg_max": 13661.37,
+      "avg_arrivals_qtl": 2237.67,
+      "avg_demand_score": 0.854
+    },
+    "Maize": {
+      "varieties": [
+        "African Tall",
+        "Desi",
+        "Hybrid Yellow",
+        "Sweet Corn"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Bihar",
+        "Karnataka",
+        "Rajasthan",
+        "Telangana"
+      ],
+      "mandis": [
+        "Alwar APMC",
+        "Ananthapur Mandi",
+        "Bikaner Market Yard",
+        "Davangere APMC",
+        "Gajwel APMC",
+        "Guntur Mirchi Yard",
+        "Hubballi Mandi",
+        "Jaipur Mandi",
+        "Khammam Mandi",
+        "Kolar Market",
+        "Kota APMC",
+        "Kurnool APMC",
+        "Nizamabad Mandi",
+        "Rajahmundry Market",
+        "Ranebennur APMC",
+        "Regional APMC",
+        "Shimoga Mandi",
+        "Sri Ganganagar Mandi",
+        "Suryapet Market Yard",
+        "Tadepalligudem APMC",
+        "Warangal APMC"
+      ],
+      "avg_modal": 2146.85,
+      "avg_min": 2006.45,
+      "avg_max": 2308.49,
+      "avg_arrivals_qtl": 2301.52,
+      "avg_demand_score": 0.853
+    },
+    "Mustard": {
+      "varieties": [
+        "Black Mustard",
+        "Giriraj",
+        "Pusa Bold",
+        "Varuna"
+      ],
+      "states": [
+        "Haryana",
+        "Madhya Pradesh",
+        "Rajasthan",
+        "Uttar Pradesh"
+      ],
+      "mandis": [
+        "Agra Mandi",
+        "Aligarh Mandi",
+        "Alwar APMC",
+        "Bhopal Mandi",
+        "Bikaner Market Yard",
+        "Hisar Market Yard",
+        "Indore Mandi",
+        "Jaipur Mandi",
+        "Kanpur APMC",
+        "Karnal Mandi",
+        "Kota APMC",
+        "Kurukshetra APMC",
+        "Mandsaur APMC",
+        "Mathura APMC",
+        "Neemuch Market Yard",
+        "Panipat APMC",
+        "Sirsa Mandi",
+        "Sri Ganganagar Mandi",
+        "Ujjain APMC",
+        "Varanasi Market Yard"
+      ],
+      "avg_modal": 5587.08,
+      "avg_min": 5225.31,
+      "avg_max": 6014.82,
+      "avg_arrivals_qtl": 2172.72,
+      "avg_demand_score": 0.852
+    },
+    "Onion": {
+      "varieties": [
+        "Garwa",
+        "Nashik Red",
+        "Pusa Red",
+        "White Onion"
+      ],
+      "states": [
+        "Gujarat",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Maharashtra"
+      ],
+      "mandis": [
+        "Akola APMC",
+        "Amreli Mandi",
+        "Bhopal Mandi",
+        "Davangere APMC",
+        "Gondal APMC",
+        "Hubballi Mandi",
+        "Indore Mandi",
+        "Kolar Market",
+        "Lasalgaon Mandi",
+        "Mandsaur APMC",
+        "Nagpur APMC",
+        "Nashik Market Yard",
+        "Neemuch Market Yard",
+        "Rajkot Market Yard",
+        "Ranebennur APMC",
+        "Shimoga Mandi",
+        "Solapur Mandi",
+        "Surat Mandi",
+        "Ujjain APMC",
+        "Unjha APMC"
+      ],
+      "avg_modal": 1934.67,
+      "avg_min": 1810.51,
+      "avg_max": 2077.99,
+      "avg_arrivals_qtl": 2371.6,
+      "avg_demand_score": 0.849
+    },
+    "Paddy (Basmati)": {
+      "varieties": [
+        "1509",
+        "Pusa 1121",
+        "Sugandh",
+        "Traditional Basmati"
+      ],
+      "states": [
+        "Haryana",
+        "Punjab",
+        "Uttar Pradesh",
+        "Uttarakhand"
+      ],
+      "mandis": [
+        "Agra Mandi",
+        "Aligarh Mandi",
+        "Amritsar Market Yard",
+        "Bathinda APMC",
+        "Hisar Market Yard",
+        "Jalandhar Mandi",
+        "Kanpur APMC",
+        "Karnal Mandi",
+        "Khanna Mandi",
+        "Kurukshetra APMC",
+        "Ludhiana APMC",
+        "Mathura APMC",
+        "Panipat APMC",
+        "Regional APMC",
+        "Sirsa Mandi",
+        "Varanasi Market Yard"
+      ],
+      "avg_modal": 3894.0,
+      "avg_min": 3640.98,
+      "avg_max": 4182.79,
+      "avg_arrivals_qtl": 2298.9,
+      "avg_demand_score": 0.853
+    },
+    "Paddy (Common)": {
+      "varieties": [
+        "BPT 5204 (Sona Masuri)",
+        "IR 64",
+        "MTU 1010",
+        "Swarna"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Chhattisgarh",
+        "Odisha",
+        "Telangana",
+        "West Bengal"
+      ],
+      "mandis": [
+        "Ananthapur Mandi",
+        "Gajwel APMC",
+        "Guntur Mirchi Yard",
+        "Khammam Mandi",
+        "Kurnool APMC",
+        "Nizamabad Mandi",
+        "Rajahmundry Market",
+        "Regional APMC",
+        "Suryapet Market Yard",
+        "Tadepalligudem APMC",
+        "Warangal APMC"
+      ],
+      "avg_modal": 2365.42,
+      "avg_min": 2214.55,
+      "avg_max": 2542.28,
+      "avg_arrivals_qtl": 2278.21,
+      "avg_demand_score": 0.854
+    },
+    "Soybean": {
+      "varieties": [
+        "JS 335",
+        "JS 9560",
+        "NRC 37",
+        "Yellow Soybean"
+      ],
+      "states": [
+        "Karnataka",
+        "Madhya Pradesh",
+        "Maharashtra",
+        "Rajasthan"
+      ],
+      "mandis": [
+        "Akola APMC",
+        "Alwar APMC",
+        "Bhopal Mandi",
+        "Bikaner Market Yard",
+        "Davangere APMC",
+        "Hubballi Mandi",
+        "Indore Mandi",
+        "Jaipur Mandi",
+        "Kolar Market",
+        "Kota APMC",
+        "Lasalgaon Mandi",
+        "Mandsaur APMC",
+        "Nagpur APMC",
+        "Nashik Market Yard",
+        "Neemuch Market Yard",
+        "Ranebennur APMC",
+        "Shimoga Mandi",
+        "Solapur Mandi",
+        "Sri Ganganagar Mandi",
+        "Ujjain APMC"
+      ],
+      "avg_modal": 4494.42,
+      "avg_min": 4200.93,
+      "avg_max": 4832.14,
+      "avg_arrivals_qtl": 2283.74,
+      "avg_demand_score": 0.854
+    },
+    "Tomato": {
+      "varieties": [
+        "Desi",
+        "Himsona",
+        "Hybrid",
+        "Vaishnavi"
+      ],
+      "states": [
+        "Andhra Pradesh",
+        "Karnataka",
+        "Madhya Pradesh",
+        "Maharashtra"
+      ],
+      "mandis": [
+        "Akola APMC",
+        "Ananthapur Mandi",
+        "Bhopal Mandi",
+        "Davangere APMC",
+        "Guntur Mirchi Yard",
+        "Hubballi Mandi",
+        "Indore Mandi",
+        "Kolar Market",
+        "Kurnool APMC",
+        "Lasalgaon Mandi",
+        "Mandsaur APMC",
+        "Nagpur APMC",
+        "Nashik Market Yard",
+        "Neemuch Market Yard",
+        "Rajahmundry Market",
+        "Ranebennur APMC",
+        "Shimoga Mandi",
+        "Solapur Mandi",
+        "Tadepalligudem APMC",
+        "Ujjain APMC"
+      ],
+      "avg_modal": 1758.24,
+      "avg_min": 1643.77,
+      "avg_max": 1887.42,
+      "avg_arrivals_qtl": 2241.17,
+      "avg_demand_score": 0.848
+    },
+    "Wheat": {
+      "varieties": [
+        "Kalyan Sona",
+        "Lok-1",
+        "PBW 343",
+        "Sharbati"
+      ],
+      "states": [
+        "Haryana",
+        "Madhya Pradesh",
+        "Punjab",
+        "Rajasthan",
+        "Uttar Pradesh"
+      ],
+      "mandis": [
+        "Agra Mandi",
+        "Aligarh Mandi",
+        "Alwar APMC",
+        "Amritsar Market Yard",
+        "Bathinda APMC",
+        "Bhopal Mandi",
+        "Bikaner Market Yard",
+        "Hisar Market Yard",
+        "Indore Mandi",
+        "Jaipur Mandi",
+        "Jalandhar Mandi",
+        "Kanpur APMC",
+        "Karnal Mandi",
+        "Khanna Mandi",
+        "Kota APMC",
+        "Kurukshetra APMC",
+        "Ludhiana APMC",
+        "Mandsaur APMC",
+        "Mathura APMC",
+        "Neemuch Market Yard",
+        "Panipat APMC",
+        "Sirsa Mandi",
+        "Sri Ganganagar Mandi",
+        "Ujjain APMC",
+        "Varanasi Market Yard"
+      ],
+      "avg_modal": 2477.05,
+      "avg_min": 2317.07,
+      "avg_max": 2662.59,
+      "avg_arrivals_qtl": 2440.61,
+      "avg_demand_score": 0.85
+    }
+  }
+}

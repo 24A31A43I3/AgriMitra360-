@@ -1,0 +1,247 @@
+            <!-- ================================================================= -->
+            <!-- 7. VIEW: SMART FIELD & IOT IRRIGATION -->
+            <!-- ================================================================= -->
+            <section id="view-field" class="app-view space-y-5">
+                <!-- Field Tabs Bar & Land Allocation Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="field-tabs-container">
+                        <!-- Injected dynamically via app.js -->
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <span id="field-allocation-badge" class="px-3 py-1.5 rounded-full bg-surface-container text-xs font-bold text-primary">
+                            0 / 5 Acres Allocated
+                        </span>
+                        <button id="add-field-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px]">add</span>
+                            <span data-i18n="addPlot">Add Plot</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Field Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h2 id="field-title-text" class="text-2xl font-bold text-primary">Smart Field - Field 01</h2>
+                        <p id="field-meta-text" class="text-sm text-on-surface-variant">Rice / Paddy • 5 Acres • Sowing Stage</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="edit-field-btn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-primary text-xs font-bold flex items-center gap-1 transition-colors">
+                            <span class="material-symbols-outlined text-[15px]">edit</span>
+                            <span data-i18n="editAreaCrop">Edit Area / Crop</span>
+                        </button>
+                        <button id="delete-field-btn" type="button" class="px-3 py-1.5 rounded-full bg-error-container/60 hover:bg-error-container text-error text-xs font-bold flex items-center gap-1 transition-colors">
+                            <span class="material-symbols-outlined text-[15px]">delete</span>
+                            <span data-i18n="deleteLabel">Delete</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================= -->
+                <!-- CROP CYCLE TRACKER (Sowing to Mandi Sale) -->
+                <!-- ============================================= -->
+                <div id="field-crop-cycle-card" class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 sm:p-6 card-shadow border border-surface-container-high space-y-4">
+                    <!-- Header -->
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-surface-variant/50">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-xs shrink-0">
+                                <span class="material-symbols-outlined text-[22px]">cycle</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base sm:text-lg font-bold text-primary tracking-tight" data-i18n="cropCycleTracker">Crop Cycle Tracker</h3>
+                                    <span id="cycle-crop-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-container text-on-primary">Cotton</span>
+                                </div>
+                                <span class="text-xs text-on-surface-variant" data-i18n="cropCycleSubtitle">From Sowing to Mandi Sale • Step-by-Step Progress</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Pill & Action Button -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 bg-surface/90 px-3 py-1.5 rounded-full border border-surface-variant text-xs">
+                                <span class="material-symbols-outlined text-[15px] text-secondary">timelapse</span>
+                                <span id="cycle-progress-day-text" class="font-bold text-primary">Day 62 of 120 (52%)</span>
+                            </div>
+                            <button id="cycle-advance-stage-btn" class="px-3.5 py-1.5 rounded-full bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px]">check_circle</span>
+                                <span data-i18n="advanceStage">Next Stage</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Interactive Stepper Timeline -->
+                    <div class="relative py-2">
+                        <!-- Horizontal Progress Line (Desktop/Tablet) -->
+                        <div class="hidden sm:block absolute top-[32px] left-[8.33%] right-[8.33%] h-1.5 bg-surface-variant rounded-full z-0 overflow-hidden">
+                            <div id="cycle-progress-bar-fill" class="h-full bg-secondary rounded-full" style="width: 40%;"></div>
+                        </div>
+
+                        <!-- Stages Grid / Stepper -->
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 sm:gap-1 relative z-10" id="cycle-stages-container">
+                            <!-- Injected dynamically in app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Active Selected Stage Detail Banner -->
+                    <div id="cycle-stage-detail-box" class="p-4 bg-surface rounded-2xl border border-surface-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div id="cycle-detail-icon-wrap" class="w-11 h-11 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                                <span id="cycle-detail-icon" class="material-symbols-outlined text-[24px]">local_florist</span>
+                            </div>
+                            <div class="flex flex-col space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 id="cycle-detail-title" class="text-sm sm:text-base font-bold text-primary">Stage 3: Flowering &amp; Boll Set</h4>
+                                    <span id="cycle-detail-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-secondary-container text-on-secondary-container uppercase">ACTIVE STAGE</span>
+                                    <span id="cycle-detail-range" class="text-xs text-on-surface-variant">Day 51 - 85</span>
+                                </div>
+                                <p id="cycle-detail-task" class="text-xs text-primary font-medium">
+                                    Key Task: Maintain 35-40% moisture, monitor bollworm, foliar potash spray.
+                                </p>
+                                <p id="cycle-detail-advisory" class="text-[11px] text-on-surface-variant">
+                                    💡 AI Advisory: Critical water stage. Do not allow moisture stress during peak flowering.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Quick Context Actions -->
+                        <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                            <button id="cycle-speak-stage-btn" class="p-2.5 rounded-xl bg-surface-container hover:bg-surface-variant text-primary flex items-center justify-center transition-all active:scale-95" title="Listen Advisory">
+                                <span class="material-symbols-outlined text-[20px]">volume_up</span>
+                            </button>
+                            <button id="cycle-mandi-link-btn" class="px-4 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-on-primary text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1.5 hidden">
+                                <span class="material-symbols-outlined text-[16px]">storefront</span>
+                                <span data-i18n="goToMandi">Sell in Mandi</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Field Bento Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Big Soil Moisture Radial Gauge -->
+                    <div class="md:col-span-2 bg-surface-container-lowest rounded-2xl p-6 card-shadow flex flex-col items-center justify-center relative overflow-hidden group">
+                        <div class="w-full flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-bold text-primary">Soil Moisture Sensor</h3>
+                            <span class="text-xs text-on-surface-variant bg-surface px-2.5 py-1 rounded-full">Live IoT Stream</span>
+                        </div>
+
+                        <div class="relative w-44 h-44 my-4">
+                            <svg class="circular-chart w-full h-full transform -rotate-90 drop-shadow-md" viewBox="0 0 36 36">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path id="field-moisture-svg-circle" class="circle-fill" stroke-dasharray="32, 100" style="stroke: var(--error);" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="field-moisture-val" class="text-4xl font-extrabold text-error">32%</span>
+                                <span id="field-moisture-status" class="text-xs font-bold text-error uppercase tracking-wider mt-1">Critical (Low)</span>
+                            </div>
+                        </div>
+
+                        <div class="ai-glass w-full p-3 rounded-xl flex items-center gap-3">
+                            <span class="material-symbols-outlined text-ai-indigo">psychology</span>
+                            <p class="text-xs text-primary">Moisture below 35% threshold. AI recommendation: 25 mins drip irrigation.</p>
+                        </div>
+                    </div>
+
+                    <!-- Environmental Sensors Column -->
+                    <div class="space-y-4 flex flex-col justify-between">
+                        <div class="bg-surface-container-lowest rounded-2xl p-4 card-shadow flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">device_thermostat</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-on-surface-variant block">Soil Temp</span>
+                                    <span id="field-temp-val" class="text-xl font-bold text-primary">29°C</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-secondary bg-secondary-container/40 px-2.5 py-1 rounded-full">Good</span>
+                        </div>
+
+                        <div class="bg-surface-container-lowest rounded-2xl p-4 card-shadow flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">water_drop</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-on-surface-variant block">Field Humidity</span>
+                                    <span id="field-humidity-val" class="text-xl font-bold text-primary">67%</span>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-secondary bg-secondary-container/40 px-2.5 py-1 rounded-full">Optimal</span>
+                        </div>
+
+                        <div class="bg-surface-container-lowest rounded-2xl p-4 card-shadow flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-[20px]">science</span>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-on-surface-variant block">NPK Nutrients</span>
+                                    <span id="field-npk-status" class="text-sm font-bold text-primary">Balanced (OK)</span>
+                                </div>
+                            </div>
+                            <span id="field-ph-val" class="text-xs font-bold text-primary bg-surface px-2 py-1 rounded-md border border-outline-variant/40">pH 6.8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Irrigation Controller & Explainable Automation -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Manual Pump Controller -->
+                    <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow flex flex-col justify-between border-l-4 border-secondary">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <h3 class="text-lg font-bold text-primary" data-i18n="irrigation">Irrigation Controller</h3>
+                                <div id="field-pump-badge" class="px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant font-bold text-xs flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-outline inline-block"></span> PUMP OFF
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 bg-surface rounded-xl border border-surface-variant">
+                                <span class="material-symbols-outlined text-primary">water_pump</span>
+                                <span class="text-sm text-on-surface-variant">Water consumed today: <strong id="field-water-used" class="text-primary font-bold">420 L</strong></span>
+                            </div>
+                        </div>
+
+                        <button id="field-water-now-btn" class="w-full mt-4 bg-error hover:bg-error/90 text-on-error font-bold py-3.5 rounded-full shadow-md flex items-center justify-center gap-2 transition-all active:scale-95 uppercase tracking-widest" data-i18n="waterNow">
+                            <span class="material-symbols-outlined">water_drop</span>
+                            WATER NOW
+                        </button>
+                    </div>
+
+                    <!-- Explainable Automation Rules Card -->
+                    <div class="ai-glass rounded-2xl p-5 card-shadow flex flex-col justify-between relative overflow-hidden border border-ai-indigo/30">
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-ai-indigo">smart_toy</span>
+                                    <h3 class="text-lg font-bold text-primary" data-i18n="automation">Explainable Automation</h3>
+                                </div>
+                                <label class="relative inline-block select-none cursor-pointer">
+                                    <input id="field-auto-toggle" type="checkbox" checked class="toggle-checkbox"/>
+                                    <div class="toggle-switch-track">
+                                        <div class="toggle-switch-thumb"></div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between items-center p-2.5 bg-surface-container-lowest/90 rounded-lg">
+                                    <span class="text-on-surface-variant" data-i18n="autoThreshold">Auto-Trigger Threshold</span>
+                                    <span id="field-auto-threshold-text" class="text-primary font-bold">Moisture &lt; 35%</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2.5 bg-surface-container-lowest/90 rounded-lg">
+                                    <span class="text-on-surface-variant" data-i18n="rainForecast">Rain Forecast Integration</span>
+                                    <span class="text-secondary flex items-center gap-1 font-bold">
+                                        <span class="material-symbols-outlined text-[16px]">cloud_off</span>
+                                        No Rain Expected
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="field-auto-status-text" class="text-[11px] text-on-surface-variant mt-3 italic">
+                            * Explainability: Pump auto-triggers when soil moisture drops below 35% and no rain is predicted in the next 12 hours.
+                        </p>
+                    </div>
+                </div>
+            </section>
+

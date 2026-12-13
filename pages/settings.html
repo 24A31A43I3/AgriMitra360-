@@ -1,0 +1,131 @@
+            <!-- ================================================================= -->
+            <!-- 11. VIEW: SETTINGS & FARMER PROFILE EDIT -->
+            <!-- ================================================================= -->
+            <section id="view-settings" class="app-view space-y-5">
+                <div class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 sm:p-6 card-shadow border border-surface-container-high space-y-5">
+                    <div class="flex items-start gap-3.5 pb-4 border-b border-surface-container">
+                        <div class="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[26px]">manage_accounts</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-primary" data-i18n="settingsTitle">Settings &amp; Profile</h2>
+                            <p class="text-xs sm:text-sm text-on-surface-variant" data-i18n="settingsSubtitle">Manage your farmer profile, photo, farm details &amp; preferences</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Picture Upload -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-surface border border-surface-container">
+                        <div class="flex items-center gap-4">
+                            <div class="relative w-20 h-20 rounded-full overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-extrabold text-2xl shadow-md shrink-0 border-2 border-secondary/40">
+                                <img id="settings-avatar-img" src="" alt="Farmer Profile" class="hidden w-full h-full object-cover"/>
+                                <span id="settings-avatar-fallback">F</span>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-primary" data-i18n="profilePhoto">Profile Picture</h3>
+                                <p class="text-xs text-on-surface-variant">JPG, PNG or WebP • Shown on your Home Dashboard</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <input id="settings-photo-input" type="file" accept="image/*" class="hidden"/>
+                            <button id="settings-upload-photo-btn" type="button" class="px-4 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                                <span class="material-symbols-outlined text-[16px]">photo_camera</span>
+                                <span data-i18n="uploadPhoto">Upload Photo</span>
+                            </button>
+                            <button id="settings-remove-photo-btn" type="button" class="hidden px-3.5 py-2 rounded-full bg-error-container text-error text-xs font-bold flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[15px]">delete</span>
+                                <span data-i18n="removePhoto">Remove</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Editable Registration Details -->
+                    <div class="space-y-4">
+                        <h3 class="text-xs uppercase tracking-wider text-secondary font-bold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">badge</span>
+                            <span data-i18n="editProfile">Edit Farmer Profile</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="fullName">Full Name *</label>
+                                <input id="settings-name-input" type="text" placeholder="Enter your full name" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="mobileNumber">Verified Mobile Number</label>
+                                <input id="settings-mobile-input" type="text" readonly class="w-full bg-surface-container border border-surface-container-high rounded-xl px-3.5 py-2.5 text-sm font-bold text-on-surface-variant outline-none cursor-not-allowed"/>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="age">Age (Years) *</label>
+                                <input id="settings-age-input" type="number" min="18" max="100" placeholder="e.g. 35" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="pincode">Pincode *</label>
+                                <input id="settings-pincode-input" type="text" maxlength="6" placeholder="e.g. 500081" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none tracking-wider"/>
+                            </div>
+
+                            <div class="space-y-1.5 sm:col-span-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-bold text-on-surface-variant" data-i18n="areaVillage">Area / Village / Region *</label>
+                                    <button id="settings-gps-btn" type="button" class="text-[11px] text-secondary font-bold flex items-center gap-1 hover:underline">
+                                        <span class="material-symbols-outlined text-[14px]">my_location</span>
+                                        <span data-i18n="detectGps">Detect GPS</span>
+                                    </button>
+                                </div>
+                                <input id="settings-area-input" type="text" placeholder="e.g. Warangal, Telangana" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="landSize">Total Land Size (Acres) *</label>
+                                <input id="settings-land-input" type="number" min="0.5" step="0.5" placeholder="e.g. 5" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none"/>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="soilType">Soil Type</label>
+                                <select id="settings-soil-select" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none">
+                                    <option value="Alluvial Loam">Alluvial Loam</option>
+                                    <option value="Black Cotton Soil">Black Cotton Soil</option>
+                                    <option value="Red Sandy Loam">Red Sandy Loam</option>
+                                    <option value="Clayey Wet Soil">Clayey Wet Soil</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant">Primary Crop Stage</label>
+                                <select id="settings-crop-stage" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none">
+                                    <option value="Sowing Stage">Sowing Stage</option>
+                                    <option value="Vegetative Stage">Vegetative Stage</option>
+                                    <option value="Flowering Stage">Flowering Stage</option>
+                                    <option value="Grain / Boll Filling">Grain / Boll Filling</option>
+                                    <option value="Harvest Ready">Harvest Ready</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-on-surface-variant" data-i18n="languageLabel">Preferred Language</label>
+                                <select id="settings-lang-select" class="w-full bg-surface border-2 border-secondary/30 focus:border-secondary rounded-xl px-3.5 py-2.5 text-sm font-bold text-primary outline-none">
+                                    <option value="en">English</option>
+                                    <option value="te">తెలుగు (Telugu)</option>
+                                    <option value="hi">हिंदी (Hindi)</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-2 sm:col-span-2">
+                                <label class="block text-xs font-bold text-on-surface-variant">Crops Grown (Tap to Select / Deselect)</label>
+                                <div id="settings-crops-grid" class="flex flex-wrap gap-2">
+                                    <!-- Injected via js/settings.js -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button id="settings-save-btn" type="button" class="px-6 py-3 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-bold shadow-lg flex items-center gap-2 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">save</span>
+                                <span data-i18n="saveChanges">Save Profile Changes</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
