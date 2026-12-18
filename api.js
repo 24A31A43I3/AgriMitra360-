@@ -201,12 +201,22 @@ const AgriMitraAPI = (() => {
             },
 
             /**
-             * Send Command to ESP32 / Arduino UNO (PUMP_ON, PUMP_OFF, AUTO)
+             * Send Command to ESP32 / Arduino UNO (PUMP_ON, PUMP_OFF, AUTO, AI_MODE, MANUAL, SET_THRESHOLD)
              */
-            sendControl: async (command) => {
+            sendControl: async (command, extra = {}) => {
                 return await request('/control', {
                     method: 'POST',
-                    body: JSON.stringify({ command }),
+                    body: JSON.stringify({ command, ...extra }),
+                });
+            },
+
+            /**
+             * Update IoT Auto-Threshold, Rain Shield & Mode Config
+             */
+            updateConfig: async (configData) => {
+                return await request('/iot/config', {
+                    method: 'POST',
+                    body: JSON.stringify(configData || {}),
                 });
             },
 

@@ -6,16 +6,89 @@ window.createAgriApi = function createAgriApi() {
     return (st.fields || []).find((f) => String(f.id) === String(id)) || (st.fields || [])[0] || null;
   };
 
-  function buildHistorySeries(currentVal, points, minVal, maxVal, stepLabelFn) {
-    const out = [];
-    let val = Number(currentVal) || minVal;
-    for (let i = points - 1; i >= 0; i--) {
-      const jitter = Math.sin(i * 1.3) * ((maxVal - minVal) * 0.08);
-      const v = Math.max(minVal, Math.min(maxVal, Math.round((val + jitter) * 10) / 10));
-      out.push({ t: stepLabelFn(i), v });
+  function aggregateTelemetryHistory(entries, range, flowLpm = 12, liveField = null) {
+    const list = Array.isArray(entries) ? [...entries] : [];
+    list.sort((a, b) => new Date(a.createdAt || a.t || 0) - new Date(b.createdAt || b.t || 0));
+
+    // Append current live reading if hardware is connected and newer than last stored point
+    const st = getState();
+    const hasLive = Boolean(st.iotConnected || st.unoConnected || st.hasRealTelemetry);
+    if (hasLive && liveField && Number.isFinite(Number(liveField.moisture))) {
+      const lastTs = list.length ? new Date(list[list.length - 1].createdAt || 0).getTime() : 0;
+      if (Date.now() - lastTs > 2000) {
+        list.push({
+          soilPercent: Number(liveField.moisture),
+          temperature: Number(liveField.temp),
+          humidity: Number(liveField.humidity),
+          pump: liveField.pumpState ? 'ON' : 'OFF',
+          createdAt: new Date().toISOString(),
+        });
+      }
     }
-    if (out.length > 0) out[out.length - 1].v = Number(currentVal) || out[out.length - 1].v;
-    return out;
+
+    if (!list.length) {
+      return { soilMoisture: [], soilTemperature: [], humidity: [], water: [], runtime: [], irrigation: [] };
+    }
+
+    // Downsample line series cleanly if there are many points (> 48) so SVG stays crisp
+    const step = list.length > 48 ? Math.ceil(list.length / 48) : 1;
+    const sampled = list.filter((_, idx) => idx % step === 0 || idx === list.length - 1);
+
+    const soilMoisture = [];
+    const soilTemperature = [];
+    const humidity = [];
+    sampled.forEach((e) => {
+      const ts = new Date(e.createdAt || Date.now()).toISOString();
+      if (Number.isFinite(Number(e.soilPercent))) soilMoisture.push({ t: ts, v: Math.round(Number(e.soilPercent) * 10) / 10 });
+      if (Number.isFinite(Number(e.temperature))) soilTemperature.push({ t: ts, v: Math.round(Number(e.temperature) * 10) / 10 });
+      if (Number.isFinite(Number(e.humidity))) humidity.push({ t: ts, v: Math.round(Number(e.humidity) * 10) / 10 });
+    });
+
+    // Aggregate water, pump runtime, and irrigation cycle counts by hour (today) or day (7d/30d)
+    const buckets = new Map();
+    const bucketKeyFor = (d) => {
+      const dt = new Date(d);
+      if (range === 'today') {
+        dt.setMinutes(0, 0, 0);
+      } else {
+        dt.setHours(12, 0, 0, 0);
+      }
+      return dt.toISOString();
+    };
+
+    let prevPump = 'OFF';
+    for (let i = 0; i < list.length; i += 1) {
+      const e = list[i];
+      const tsMs = new Date(e.createdAt || Date.now()).getTime();
+      const key = bucketKeyFor(tsMs);
+      if (!buckets.has(key)) buckets.set(key, { water: 0, runtime: 0, irrigation: 0 });
+      const b = buckets.get(key);
+
+      const pumpOn = String(e.pump || '').toUpperCase() === 'ON';
+      if (pumpOn) {
+        const nextMs = i + 1 < list.length ? new Date(list[i + 1].createdAt || tsMs).getTime() : tsMs + 2500;
+        const deltaMin = Math.max(0.04, Math.min(5, (nextMs - tsMs) / 60000));
+        b.runtime += deltaMin;
+        b.water += deltaMin * flowLpm;
+      }
+      if (pumpOn && prevPump !== 'ON') {
+        b.irrigation += 1;
+      }
+      prevPump = pumpOn ? 'ON' : 'OFF';
+    }
+
+    const water = [];
+    const runtime = [];
+    const irrigation = [];
+    Array.from(buckets.entries())
+      .sort((a, b) => Date.parse(a[0]) - Date.parse(b[0]))
+      .forEach(([t, b]) => {
+        water.push({ t, v: Math.round(b.water * 10) / 10 });
+        runtime.push({ t, v: Math.round(b.runtime * 10) / 10 });
+        irrigation.push({ t, v: b.irrigation });
+      });
+
+    return { soilMoisture, soilTemperature, humidity, water, runtime, irrigation };
   }
 
   return {
@@ -49,9 +122,13 @@ window.createAgriApi = function createAgriApi() {
       }
       const nowIso = new Date().toISOString();
       const rainActive = Boolean(f.rainForecast);
-      const moisture = Number(f.moisture ?? 45);
-      const temp = Number(f.temp ?? 29);
-      const humidity = Number(f.humidity ?? 64);
+      const isDevOnline = f.hardwareOnline !== undefined ? Boolean(f.hardwareOnline) : false;
+      const isSensOnline = f.unoConnected !== undefined ? Boolean(f.unoConnected) : isDevOnline;
+      const showNullSensors = isDevOnline && f.hasRealTelemetry === false;
+
+      const moisture = showNullSensors ? null : Number(f.moisture ?? 45);
+      const temp = showNullSensors ? null : Number(f.temp ?? 29);
+      const humidity = showNullSensors ? null : Number(f.humidity ?? 64);
       const threshold = Number(f.autoThreshold ?? 35);
       const autoEnabled = Boolean(f.autoEnabled);
       const pumpOn = Boolean(f.pumpState);
@@ -62,21 +139,23 @@ window.createAgriApi = function createAgriApi() {
         if (rainActive) {
           autoState = 'waiting';
           autoReason = 'Paused by Rain Forecast Shield — rain expected soon.';
-        } else if (moisture < threshold) {
+        } else if (moisture !== null && moisture < threshold) {
           autoState = 'running';
           autoReason = `Moisture (${moisture}%) is below ${threshold}% threshold — auto-watering active.`;
         } else {
           autoState = 'waiting';
-          autoReason = `Monitoring soil moisture (${moisture}%). Will start below ${threshold}%.`;
+          autoReason = moisture !== null
+            ? `Monitoring soil moisture (${moisture}%). Will start below ${threshold}%.`
+            : 'Waiting for live soil moisture reading from Arduino UNO.';
         }
       }
 
       return {
-        device: { online: true },
+        device: { online: isDevOnline },
         sensors: {
-          soilMoisture: { value: moisture, updatedAt: nowIso, online: true },
-          soilTemperature: { value: temp, updatedAt: nowIso, online: true, optimalMin: 20, optimalMax: 32 },
-          humidity: { value: humidity, updatedAt: nowIso, online: true },
+          soilMoisture: { value: moisture, updatedAt: nowIso, online: isSensOnline },
+          soilTemperature: { value: temp, updatedAt: nowIso, online: isSensOnline, optimalMin: 20, optimalMax: 32 },
+          humidity: { value: humidity, updatedAt: nowIso, online: isSensOnline },
         },
         thresholds: { moistureLow: threshold, moistureHigh: 75 },
         weather: {
@@ -142,6 +221,13 @@ window.createAgriApi = function createAgriApi() {
         }
         if (window.saveState) window.saveState();
       }
+      if (window.AgriMitraAPI?.iot?.updateConfig) {
+        const cfgPayload = {};
+        if (typeof changes.enabled === 'boolean') cfgPayload.controlMode = changes.enabled ? 'AUTO' : 'MANUAL';
+        if (typeof changes.threshold === 'number') cfgPayload.threshold = changes.threshold;
+        if (typeof changes.rainForecast === 'boolean') cfgPayload.rainForecast = changes.rainForecast;
+        await window.AgriMitraAPI.iot.updateConfig(cfgPayload).catch(() => {});
+      }
       return { success: true };
     },
 
@@ -173,17 +259,20 @@ window.createAgriApi = function createAgriApi() {
     },
 
     getHistory: async (id, range = '7d') => {
-      const f = findField(id) || { moisture: 45, temp: 29, humidity: 64, waterUsedToday: 180 };
-      const count = range === 'today' ? 8 : range === '30d' ? 14 : 7;
-      const lbl = (i) => (range === 'today' ? `${Math.max(6, 22 - i * 2)}:00` : `D-${i}`);
-      return {
-        soilMoisture: buildHistorySeries(f.moisture, count, 20, 85, lbl),
-        soilTemperature: buildHistorySeries(f.temp, count, 18, 38, lbl),
-        humidity: buildHistorySeries(f.humidity, count, 35, 95, lbl),
-        water: buildHistorySeries(f.waterUsedToday || 180, count, 50, 500, lbl),
-        runtime: buildHistorySeries(f.pumpState ? 35 : 22, count, 5, 60, lbl),
-        irrigation: buildHistorySeries(2, count, 0, 4, lbl),
-      };
+      const f = findField(id) || null;
+      const limit = range === 'today' ? 120 : 200;
+      try {
+        const res = await fetch(`/api/iot/history?range=${encodeURIComponent(range)}&limit=${limit}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && Array.isArray(data.history)) {
+            return aggregateTelemetryHistory(data.history, range, data.flowLpm || 12, f);
+          }
+        }
+      } catch (_) {
+        // Fall through to live single-point state if offline
+      }
+      return aggregateTelemetryHistory([], range, 12, f);
     },
 
     subscribe: (onUpdate) => {

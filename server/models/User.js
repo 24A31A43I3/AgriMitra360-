@@ -75,6 +75,27 @@ const UserSchema = new mongoose.Schema(
             type: Date,
             default: Date.now,
         },
+        isActive: {
+            type: Boolean,
+            default: true,
+        },
+        deactivatedReason: {
+            type: String,
+            default: '',
+        },
+        photoUrl: {
+            type: String,
+            default: '',
+        },
+        approvalStatus: {
+            type: String,
+            enum: ['PENDING', 'APPROVED', 'REJECTED'],
+            default: 'PENDING',
+        },
+        rejectionReason: {
+            type: String,
+            default: '',
+        },
         metadata: {
             device: String,
             ip: String,

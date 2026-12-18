@@ -592,7 +592,18 @@ window.AgriHome = (() => {
     timers.status = setTimeout(poll, cfg.pollMs);
     timers.lists = setInterval(() => { if (!document.hidden) loadLists(); }, cfg.listPollMs);
     timers.tick = setInterval(renderRuntime, 1000);
-    const unsubscribe = api.subscribe ? api.subscribe((msg) => { if (String(msg?.fieldId) === String(S.fieldId)) { loadStatus(); loadLists(); } }) : () => {};
+    let lastChartRefresh = 0;
+    const unsubscribe = api.subscribe ? api.subscribe((msg) => {
+      if (String(msg?.fieldId) === String(S.fieldId)) {
+        loadStatus();
+        loadLists();
+        const now = Date.now();
+        if (now - lastChartRefresh >= 4000) {
+          lastChartRefresh = now;
+          drawCharts();
+        }
+      }
+    }) : () => {};
 
     start();
 

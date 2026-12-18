@@ -369,6 +369,44 @@ async function loadMetadata() {
   }
 }
 
+function isKgCrop(cropName) {
+  const c = String(cropName || '').toLowerCase();
+  return c.includes('tomato') || c.includes('potato');
+}
+
+function formatWeight(qtl, cropName) {
+  const val = Number(qtl) || 0;
+  if (isKgCrop(cropName)) {
+    return `${Math.round(val * 100)} kg`;
+  }
+  return `${val} qtl`;
+}
+
+function formatUnitPrice(perQtl, cropName) {
+  const val = Number(perQtl) || 0;
+  if (isKgCrop(cropName)) {
+    return `${formatINR(Math.round(val / 100))}/kg`;
+  }
+  return `${formatINR(val)}/qtl`;
+}
+
+function updateCropUnitLabels(cropName) {
+  const useKg = isKgCrop(cropName);
+  const qtyLabel = document.getElementById('quantity-label');
+  const qtyInput = document.getElementById('quantityQtl');
+  const expLabel = document.getElementById('expected-price-label');
+  const expInput = document.getElementById('expectedPricePerQtl');
+  const minLabel = document.getElementById('min-price-label');
+  const minInput = document.getElementById('minAcceptablePricePerQtl');
+
+  if (qtyLabel) qtyLabel.textContent = useKg ? 'Total Quantity (Kgs) *' : 'Total Quantity (Quintals) *';
+  if (qtyInput) qtyInput.placeholder = useKg ? 'e.g., 500' : 'e.g., 50';
+  if (expLabel) expLabel.textContent = useKg ? 'Expected Price (₹/Kg) *' : 'Expected Price (₹/Quintal) *';
+  if (expInput) expInput.placeholder = useKg ? 'e.g., 35' : 'e.g., 12800';
+  if (minLabel) minLabel.textContent = useKg ? 'Minimum Acceptable Price (₹/Kg) *' : 'Minimum Acceptable Price (₹/Quintal) *';
+  if (minInput) minInput.placeholder = useKg ? 'e.g., 30' : 'e.g., 11800';
+}
+
 function populateDropdowns(meta) {
   const cropSel = document.getElementById('cropName');
   const stateSel = document.getElementById('state');
@@ -416,6 +454,7 @@ function populateDropdowns(meta) {
     varietySel.innerHTML = varieties
       .map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`)
       .join('');
+    updateCropUnitLabels(cropSel.value);
   });
 
   stateSel.addEventListener('change', () => {
@@ -667,16 +706,22 @@ async function handleCropSubmit(e) {
   const errorEl = document.getElementById('crop-form-error');
   errorEl.textContent = '';
 
+  const selectedCropName = document.getElementById('cropName').value;
+  const rawQty = Number(document.getElementById('quantityQtl').value);
+  const rawExpected = Number(document.getElementById('expectedPricePerQtl').value);
+  const rawMin = Number(document.getElementById('minAcceptablePricePerQtl').value);
+  const useKg = isKgCrop(selectedCropName);
+
   const payload = {
-    cropName: document.getElementById('cropName').value,
+    cropName: selectedCropName,
     variety: document.getElementById('variety').value || 'Standard',
     grade: document.getElementById('grade').value,
-    quantityQtl: Number(document.getElementById('quantityQtl').value),
+    quantityQtl: useKg ? Math.round((rawQty / 100) * 1000) / 1000 : rawQty,
     state: document.getElementById('state').value,
     district: document.getElementById('district').value.trim(),
     preferredMandi: document.getElementById('preferredMandi').value,
-    expectedPricePerQtl: Number(document.getElementById('expectedPricePerQtl').value),
-    minAcceptablePricePerQtl: Number(document.getElementById('minAcceptablePricePerQtl').value),
+    expectedPricePerQtl: useKg ? Math.round(rawExpected * 100) : rawExpected,
+    minAcceptablePricePerQtl: useKg ? Math.round(rawMin * 100) : rawMin,
     harvestDate: document.getElementById('harvestDate').value,
     perishability: document.getElementById('perishability')?.value || 'Medium',
     urgency: document.getElementById('urgency')?.value || 'Normal',
@@ -723,6 +768,7 @@ async function handleCropSubmit(e) {
     });
     if (progressText) progressText.textContent = 'All 5 images stored in MongoDB GridFS!';
     state.currentCrop = crop;
+    upsertCachedMandiCrop(crop);
     state.selectedCropFiles = [];
     renderCropImagePreviews();
 
@@ -797,11 +843,16 @@ function renderPredictionView(pred, historyRecords, timingRes = null) {
     document.getElementById('sell-timing-disclaimer').textContent = timingRes.disclaimer || '';
   }
 
-  document.getElementById('pred-modal-price').textContent = `${formatINR(pred.predicted_modal_price)}/qtl`;
-  document.getElementById('pred-range').textContent = `${formatINR(pred.estimated_min_price)} – ${formatINR(pred.estimated_max_price)}`;
-  document.getElementById('pred-uncertainty').textContent = `Uncertainty: ±${formatINR(pred.uncertainty_range)} (${pred.model_name})`;
-  document.getElementById('pred-recommended').textContent = `${formatINR(pred.recommended_selling_price)}/qtl`;
-  document.getElementById('pred-floor').textContent = `Suggested Floor: ${formatINR(pred.suggested_negotiation_floor)}/qtl`;
+  const activeCropName = state.currentCrop?.cropName || '';
+  document.getElementById('pred-modal-price').textContent = formatUnitPrice(pred.predicted_modal_price, activeCropName);
+  document.getElementById('pred-range').textContent = isKgCrop(activeCropName)
+    ? `${formatINR(Math.round(pred.estimated_min_price / 100))} – ${formatINR(Math.round(pred.estimated_max_price / 100))}/kg`
+    : `${formatINR(pred.estimated_min_price)} – ${formatINR(pred.estimated_max_price)}`;
+  document.getElementById('pred-uncertainty').textContent = isKgCrop(activeCropName)
+    ? `Uncertainty: ±${formatINR(Math.round(pred.uncertainty_range / 100))}/kg (${pred.model_name})`
+    : `Uncertainty: ±${formatINR(pred.uncertainty_range)} (${pred.model_name})`;
+  document.getElementById('pred-recommended').textContent = formatUnitPrice(pred.recommended_selling_price, activeCropName);
+  document.getElementById('pred-floor').textContent = `Suggested Floor: ${formatUnitPrice(pred.suggested_negotiation_floor, activeCropName)}`;
   document.getElementById('pred-trend').textContent = `${pred.market_trend} (${pred.trend_change_pct >= 0 ? '+' : ''}${pred.trend_change_pct}%)`;
   document.getElementById('pred-confidence').textContent = `Confidence: ${Math.round((pred.confidence_score || 0.8) * 100)}%`;
   document.getElementById('pred-source-badge').textContent = pred.is_demo_data ? 'Demo Data (Synthetic APMC)' : 'Live Market Data';
@@ -825,8 +876,9 @@ function renderBestMandiView(mandiRes) {
   document.getElementById('mandi-content').classList.remove('hidden');
 
   const best = mandiRes.bestMandi;
+  const activeCropName = state.currentCrop?.cropName || '';
   document.getElementById('best-mandi-name').textContent = `${best.mandiName} (${best.state})`;
-  document.getElementById('best-mandi-meta').textContent = `Modal: ${formatINR(best.currentPricePerQtl)}/qtl • Distance: ${best.distanceKm} km • Trend: ${best.trend}`;
+  document.getElementById('best-mandi-meta').textContent = `Modal: ${formatUnitPrice(best.currentPricePerQtl, activeCropName)} • Distance: ${best.distanceKm} km • Trend: ${best.trend}`;
   document.getElementById('best-mandi-net').textContent = formatINR(best.estimatedNetReturn);
 
   const tbody = document.getElementById('mandi-table-body');
@@ -979,10 +1031,10 @@ function renderNegotiationRoom() {
   document.getElementById('neg-mode-badge').textContent = 'Live Real-Time';
   document.getElementById('neg-mode-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#012d1d] text-[11px] font-bold';
   document.getElementById('neg-status-badge').textContent = neg.status.replace('_', ' ');
-  document.getElementById('neg-crop-title').textContent = `${neg.commodity} (${neg.variety}) — ${neg.quantityQtl} qtl @ ${neg.selectedMandi}`;
-  document.getElementById('neg-min-price').textContent = `${formatINR(neg.farmerMinPrice)}/qtl`;
-  document.getElementById('neg-exp-price').textContent = `${formatINR(neg.farmerExpectedPrice)}/qtl`;
-  document.getElementById('neg-fair-price').textContent = `${formatINR(neg.predictedFairPrice)}/qtl`;
+  document.getElementById('neg-crop-title').textContent = `${neg.commodity} (${neg.variety}) — ${formatWeight(neg.quantityQtl, neg.commodity)} @ ${neg.selectedMandi}`;
+  document.getElementById('neg-min-price').textContent = formatUnitPrice(neg.farmerMinPrice, neg.commodity);
+  document.getElementById('neg-exp-price').textContent = formatUnitPrice(neg.farmerExpectedPrice, neg.commodity);
+  document.getElementById('neg-fair-price').textContent = formatUnitPrice(neg.predictedFairPrice, neg.commodity);
   document.getElementById('neg-round-text').textContent = `${neg.currentRound} / ${neg.maxRounds}`;
 
   const bargainBox = document.getElementById('farmer-bargain-box');
@@ -1108,6 +1160,14 @@ async function handleAcceptDeal() {
     });
     state.currentDeal = deal;
     state.currentNegotiation.status = 'Accepted';
+    if (state.currentCrop && String(state.currentCrop._id) === String(deal.cropId)) {
+      state.currentCrop.status = 'Sold';
+      state.currentCrop.soldDeal = deal;
+      upsertCachedMandiCrop(state.currentCrop);
+    } else if (deal.cropId) {
+      markCachedMandiCropSold(deal.cropId, deal);
+    }
+    upsertCachedMandiDeal(deal);
     renderDealReceipt(deal);
     showAlert(`Deal ${deal.dealCode} accepted and saved!`, 'success');
     refreshDashboardStats();
@@ -1410,6 +1470,68 @@ function downloadReceipt(dealOverride = null) {
   }
 }
 
+const MANDI_CROPS_CACHE_KEY = 'agrimitra_mandi_crops_cache';
+const MANDI_DEALS_CACHE_KEY = 'agrimitra_mandi_deals_cache';
+const MANDI_NEGS_CACHE_KEY = 'agrimitra_mandi_negs_cache';
+
+function readMandiCache(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeMandiCache(key, list) {
+  try {
+    localStorage.setItem(key, JSON.stringify((list || []).slice(0, 50)));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+function mergeById(primary = [], fallback = []) {
+  const map = new Map();
+  (fallback || []).forEach((item) => {
+    if (item && item._id) map.set(String(item._id), item);
+  });
+  (primary || []).forEach((item) => {
+    if (item && item._id) map.set(String(item._id), item);
+  });
+  return Array.from(map.values()).sort(
+    (a, b) => new Date(b.createdAt || b.acceptedAt || 0) - new Date(a.createdAt || a.acceptedAt || 0)
+  );
+}
+
+function upsertCachedMandiCrop(crop) {
+  if (!crop || !crop._id) return;
+  const existing = readMandiCache(MANDI_CROPS_CACHE_KEY);
+  writeMandiCache(MANDI_CROPS_CACHE_KEY, mergeById([crop], existing));
+}
+
+function markCachedMandiCropSold(cropId, deal) {
+  const existing = readMandiCache(MANDI_CROPS_CACHE_KEY);
+  const updated = existing.map((c) =>
+    String(c._id) === String(cropId) ? { ...c, status: 'Sold', soldDeal: deal || c.soldDeal } : c
+  );
+  writeMandiCache(MANDI_CROPS_CACHE_KEY, updated);
+}
+
+function upsertCachedMandiDeal(deal) {
+  if (!deal || !deal._id) return;
+  const existing = readMandiCache(MANDI_DEALS_CACHE_KEY);
+  writeMandiCache(MANDI_DEALS_CACHE_KEY, mergeById([deal], existing));
+}
+
+function formatCropQtyAndRate(cropName, qtyQtl, pricePerQtl) {
+  const useKg = isKgCrop(cropName);
+  const qtyText = useKg ? `${Math.round((Number(qtyQtl) || 0) * 100)} kg` : `${Number(qtyQtl) || 0} qtl`;
+  const rateVal = useKg ? Math.round((Number(pricePerQtl) || 0) / 100) : Math.round(Number(pricePerQtl) || 0);
+  const rateUnit = useKg ? '/kg' : '/qtl';
+  return { qtyText, rateText: `${formatINR(rateVal)}${rateUnit}` };
+}
+
 async function loadHistory(archived = false) {
   state.historyArchived = archived;
   const activeBtn = document.getElementById('btn-history-active');
@@ -1426,15 +1548,33 @@ async function loadHistory(archived = false) {
   const container = document.getElementById('history-list');
   if (!container) return;
   try {
-    const [dealsRes, negsRes] = await Promise.all([
-      archived ? Promise.resolve([]) : negotiatorApi.listDeals().catch(() => []),
-      negotiatorApi.listNegotiations(archived).catch(() => []),
+    const [dealsRes, negsRes, cropsRes] = await Promise.allSettled([
+      archived ? Promise.resolve([]) : negotiatorApi.listDeals(),
+      negotiatorApi.listNegotiations(archived),
+      archived ? Promise.resolve([]) : negotiatorApi.listCrops(),
     ]);
-    const deals = Array.isArray(dealsRes) ? dealsRes : (dealsRes?.items || []);
-    const negs = Array.isArray(negsRes) ? negsRes : (negsRes?.items || []);
 
-    if (deals.length === 0 && negs.length === 0) {
-      container.innerHTML = `<p class="text-xs text-[#414942]">No ${archived ? 'archived' : 'active'} negotiations or confirmed deals yet.</p>`;
+    const liveDeals = dealsRes.status === 'fulfilled'
+      ? (Array.isArray(dealsRes.value) ? dealsRes.value : (dealsRes.value?.items || []))
+      : null;
+    const liveNegs = negsRes.status === 'fulfilled'
+      ? (Array.isArray(negsRes.value) ? negsRes.value : (negsRes.value?.items || []))
+      : null;
+    const liveCrops = cropsRes.status === 'fulfilled'
+      ? (Array.isArray(cropsRes.value) ? cropsRes.value : (cropsRes.value?.items || []))
+      : null;
+
+    if (liveDeals && !archived) writeMandiCache(MANDI_DEALS_CACHE_KEY, mergeById(liveDeals, readMandiCache(MANDI_DEALS_CACHE_KEY)));
+    if (liveNegs && !archived) writeMandiCache(MANDI_NEGS_CACHE_KEY, mergeById(liveNegs, readMandiCache(MANDI_NEGS_CACHE_KEY)));
+    if (liveCrops && !archived) writeMandiCache(MANDI_CROPS_CACHE_KEY, mergeById(liveCrops, readMandiCache(MANDI_CROPS_CACHE_KEY)));
+
+    const deals = archived ? [] : mergeById(liveDeals || [], readMandiCache(MANDI_DEALS_CACHE_KEY));
+    const negs = archived ? (liveNegs || []) : mergeById(liveNegs || [], readMandiCache(MANDI_NEGS_CACHE_KEY));
+    const allCrops = archived ? [] : mergeById(liveCrops || [], readMandiCache(MANDI_CROPS_CACHE_KEY));
+    const openCrops = allCrops.filter((c) => ['Analyzed', 'Negotiating'].includes(c.status));
+
+    if (deals.length === 0 && negs.length === 0 && openCrops.length === 0) {
+      container.innerHTML = `<p class="text-xs text-[#414942]">No ${archived ? 'archived' : 'active'} negotiations, open listings, or confirmed deals yet.</p>`;
       return;
     }
 
@@ -1443,15 +1583,18 @@ async function loadHistory(archived = false) {
     if (deals.length > 0 && !archived) {
       html += `
         <div class="space-y-3 mb-5">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#116c4a]">Confirmed Final Deals &amp; Receipts (${deals.length})</h4>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#116c4a]">Sold Crops &amp; Confirmed Deals (${deals.length})</h4>
           ${deals
             .map(
-              (d) => `
+              (d) => {
+                const fmt = formatCropQtyAndRate(d.cropSnapshot?.commodity, d.cropSnapshot?.quantityQtl, d.agreedPricePerQtl);
+                return `
               <div class="p-4 rounded-2xl bg-white border border-[#116c4a]/25 shadow-xs space-y-3 text-xs">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="font-extrabold text-sm text-[#012d1d]">${escapeHtml(d.dealCode)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Sold</span>
                       <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                         d.paymentStatus === 'Payment_Completed'
                           ? 'bg-emerald-100 text-emerald-800'
@@ -1473,11 +1616,11 @@ async function loadHistory(archived = false) {
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#f9faf6] p-3 rounded-xl border border-[#c0c9bf]/30">
                   <div>
                     <span class="text-[10px] text-[#414942] block">Crop &amp; Qty</span>
-                    <strong class="text-[#012d1d]">${escapeHtml(d.cropSnapshot?.commodity || '-')} • ${d.cropSnapshot?.quantityQtl || 0} qtl</strong>
+                    <strong class="text-[#012d1d]">${escapeHtml(d.cropSnapshot?.commodity || '-')} • ${fmt.qtyText}</strong>
                   </div>
                   <div>
                     <span class="text-[10px] text-[#414942] block">Agreed Rate</span>
-                    <strong class="text-[#012d1d]">${formatINR(d.agreedPricePerQtl)}/qtl</strong>
+                    <strong class="text-[#012d1d]">${fmt.rateText}</strong>
                   </div>
                   <div>
                     <span class="text-[10px] text-[#414942] block">Net Revenue</span>
@@ -1489,7 +1632,8 @@ async function loadHistory(archived = false) {
                   </div>
                 </div>
               </div>
-            `
+            `;
+              }
             )
             .join('')}
         </div>
@@ -1498,26 +1642,52 @@ async function loadHistory(archived = false) {
 
     if (negs.length > 0) {
       html += `
-        <div class="space-y-2.5">
+        <div class="space-y-2.5 mb-5">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#414942]">Negotiation Sessions (${negs.length})</h4>
           ${negs
             .map(
-              (n) => `
+              (n) => {
+                const fmt = formatCropQtyAndRate(n.commodity, n.quantityQtl, n.bestOfferPerQtl);
+                return `
               <div class="p-4 rounded-2xl bg-[#f3f4f0] flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div>
                   <span class="font-extrabold text-[#012d1d]">${escapeHtml(n.negotiationCode)}</span>
                   <span class="ml-2 px-2 py-0.5 rounded-full bg-white text-[10px] font-bold">${escapeHtml(n.status)}</span>
-                  <p class="text-[#414942] mt-1">${escapeHtml(n.commodity)} (${n.quantityQtl} qtl) • Best Offer: <strong>${formatINR(n.bestOfferPerQtl)}/qtl</strong></p>
+                  <p class="text-[#414942] mt-1">${escapeHtml(n.commodity)} (${fmt.qtyText}) • Best Offer: <strong>${fmt.rateText}</strong></p>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-[11px] text-[#414942]">Round ${n.currentRound}/${n.maxRounds}</span>
+                  ${['Initialized', 'In_Progress'].includes(n.status) ? `<button data-open-neg-id="${n._id}" class="btn-open-neg-history px-3 py-1 rounded-xl bg-[#012d1d] text-white font-bold">Open Room</button>` : ''}
                   <button data-arch-id="${n._id}" data-arch-val="${!archived}" class="btn-archive-history px-3 py-1 rounded-xl bg-white border border-[#c0c9bf] font-bold">
                     ${archived ? 'Restore' : 'Archive'}
                   </button>
                 </div>
               </div>
-            `
+            `;
+              }
             )
+            .join('')}
+        </div>
+      `;
+    }
+
+    if (openCrops.length > 0 && !archived) {
+      html += `
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#116c4a]">Open for Sale Listings (${openCrops.length})</h4>
+          ${openCrops
+            .map((c) => {
+              const fmt = formatCropQtyAndRate(c.cropName, c.quantityQtl, c.expectedPricePerQtl);
+              return `
+              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                  <span class="font-extrabold text-[#012d1d]">${escapeHtml(c.cropName)} (${escapeHtml(c.variety || 'Standard')})</span>
+                  <span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Open for Sale</span>
+                  <p class="text-[#414942] mt-1">${fmt.qtyText} • ${escapeHtml(c.district)}, ${escapeHtml(c.state)} • Expected: <strong>${fmt.rateText}</strong></p>
+                </div>
+                <button data-goto="crop-listings" class="btn-view-listing-from-history px-3 py-1.5 rounded-xl bg-[#012d1d] text-white font-bold">Manage Listing</button>
+              </div>`;
+            })
             .join('')}
         </div>
       `;
@@ -1530,6 +1700,24 @@ async function loadHistory(archived = false) {
         const deal = deals.find((x) => String(x._id) === String(btn.dataset.dealReceiptId));
         if (deal) downloadReceipt(deal);
       });
+    });
+
+    container.querySelectorAll('.btn-open-neg-history').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const full = await negotiatorApi.getNegotiation(btn.dataset.openNegId);
+          state.currentNegotiation = full.negotiation;
+          state.currentOffers = full.offers || [];
+          renderNegotiationRoom();
+          switchView('negotiation-room');
+        } catch (err) {
+          showAlert(err.message, 'error');
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-view-listing-from-history').forEach((btn) => {
+      btn.addEventListener('click', () => switchView('crop-listings'));
     });
 
     container.querySelectorAll('.btn-archive-history').forEach((btn) => {
@@ -1838,32 +2026,158 @@ async function loadFarmerCropListings() {
   const container = document.getElementById('farmer-crops-list');
   if (!container) return;
   try {
-    const crops = await negotiatorApi.listCrops();
+    let liveCrops = [];
+    try {
+      const res = await negotiatorApi.listCrops();
+      liveCrops = Array.isArray(res) ? res : (res?.items || []);
+    } catch {
+      liveCrops = [];
+    }
+    const crops = mergeById(liveCrops, readMandiCache(MANDI_CROPS_CACHE_KEY));
+    if (liveCrops.length > 0) {
+      writeMandiCache(MANDI_CROPS_CACHE_KEY, crops);
+    }
+
     if (crops.length === 0) {
-      container.innerHTML = '<p class="text-xs text-[#414942]">No published crop listings yet.</p>';
+      container.innerHTML = '<p class="text-xs text-[#414942]">No published crop listings yet. Submit a crop lot in "New Negotiation" to save it permanently here.</p>';
       return;
     }
+
     container.innerHTML = crops
-      .map(
-        (c) => `
-        <div class="p-4 rounded-2xl bg-[#f3f4f0] border border-[#c0c9bf]/40 text-xs space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-[#012d1d] text-sm">${escapeHtml(c.cropName)} (${escapeHtml(c.variety)})</span>
-            <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold">${escapeHtml(c.status)}</span>
+      .map((c) => {
+        const isSold = c.status === 'Sold';
+        const isOpen = ['Analyzed', 'Negotiating'].includes(c.status);
+        const expFmt = formatCropQtyAndRate(c.cropName, c.quantityQtl, c.expectedPricePerQtl);
+        const minFmt = formatCropQtyAndRate(c.cropName, c.quantityQtl, c.minAcceptablePricePerQtl);
+        const badgeCls = isSold
+          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : isOpen
+          ? 'bg-amber-100 text-amber-900 border border-amber-200'
+          : 'bg-white text-[#012d1d]';
+        const badgeLabel = isSold ? 'Sold' : isOpen ? `Open for Sale (${c.status})` : c.status;
+
+        return `
+        <div class="p-4 rounded-2xl ${isSold ? 'bg-white border border-emerald-300 shadow-xs' : 'bg-[#f3f4f0] border border-[#c0c9bf]/40'} text-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-extrabold text-[#012d1d] text-sm">${escapeHtml(c.cropName)} (${escapeHtml(c.variety || 'Standard')})</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escapeHtml(badgeLabel)}</span>
           </div>
-          <p class="text-[#414942]">${c.quantityQtl} qtl • ${escapeHtml(c.grade)} • ${escapeHtml(c.district)}, ${escapeHtml(c.state)}</p>
-          <p class="text-[#414942]">Expected: <strong>${formatINR(c.expectedPricePerQtl)}/qtl</strong> • Min: <strong>${formatINR(c.minAcceptablePricePerQtl)}/qtl</strong> • GridFS Images: <strong>${(c.images || []).length}/5</strong></p>
-          <div class="flex justify-end pt-1">
-            <button data-del-crop="${c._id}" class="btn-del-crop px-3 py-1 rounded-xl bg-red-50 text-[#ba1a1a] border border-red-200 font-bold">Delete Listing & GridFS Images</button>
+          <p class="text-[#414942]">${expFmt.qtyText} • ${escapeHtml(c.grade)} • ${escapeHtml(c.district)}, ${escapeHtml(c.state)}</p>
+          <p class="text-[#414942]">Expected: <strong>${expFmt.rateText}</strong> • Min: <strong>${minFmt.rateText}</strong> • GridFS Images: <strong>${(c.images || []).length}/5</strong></p>
+          ${isSold && c.soldDeal ? `
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-emerald-950 font-semibold">Sold to <strong>${escapeHtml(c.soldDeal.buyerSnapshot?.businessName || 'Verified Buyer')}</strong> • Net: <strong class="text-[#116c4a]">${formatINR(c.soldDeal.netRevenue)}</strong></span>
+              <button data-crop-receipt-id="${c._id}" class="btn-crop-download-receipt px-3 py-1 rounded-xl bg-[#012d1d] text-white font-bold">Download Receipt</button>
+            </div>
+          ` : ''}
+          <div class="flex flex-wrap justify-end gap-2 pt-1">
+            ${isSold
+              ? `<button type="button" disabled aria-disabled="true" class="px-3 py-1 rounded-xl bg-gray-200 text-gray-500 border border-gray-300 font-bold cursor-not-allowed opacity-75">Negotiate / Match Buyers (Deal Closed)</button>`
+              : isOpen
+              ? `<button data-negotiate-crop="${c._id}" class="btn-negotiate-crop px-3 py-1 rounded-xl bg-[#116c4a] hover:bg-[#012d1d] text-white font-bold transition">${c.activeNegotiationId || c.status === 'Negotiating' ? 'Open Live Negotiation' : 'Negotiate / Match Buyers'}</button>`
+              : ''}
+            <button data-del-crop="${c._id}" class="btn-del-crop px-3 py-1 rounded-xl bg-red-50 text-[#ba1a1a] border border-red-200 font-bold">Delete Listing &amp; GridFS Images</button>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
+
+    container.querySelectorAll('.btn-crop-download-receipt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const c = crops.find((x) => String(x._id) === String(btn.dataset.cropReceiptId));
+        if (c && c.soldDeal) downloadReceipt(c.soldDeal);
+      });
+    });
+
+    container.querySelectorAll('.btn-negotiate-crop').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const c = crops.find((x) => String(x._id) === String(btn.dataset.negotiateCrop));
+        if (!c || c.status === 'Sold' || c.soldDeal) return;
+        state.currentCrop = c;
+        try {
+          // 1. If a live negotiation is already active for this crop, open the Live Negotiation Room directly
+          let activeNegId = c.activeNegotiationId || null;
+          if (!activeNegId) {
+            const activeNegs = await negotiatorApi.listNegotiations(false).catch(() => []);
+            const negList = Array.isArray(activeNegs) ? activeNegs : (activeNegs?.items || []);
+            const match = negList.find(
+              (n) => String(n.cropId) === String(c._id) && ['Initialized', 'In_Progress'].includes(n.status)
+            );
+            if (match) activeNegId = match._id;
+          }
+
+          if (activeNegId) {
+            const full = await negotiatorApi.getNegotiation(activeNegId);
+            state.currentNegotiation = full.negotiation;
+            state.currentOffers = full.offers || [];
+            renderNegotiationRoom();
+            switchView('negotiation-room');
+            return;
+          }
+
+          // 2. Otherwise start buyer matching for this open crop
+          const targetMandi = c.preferredMandi || `${c.district} APMC`;
+          const pred = await negotiatorApi.predictPrice({
+            cropId: c._id,
+            commodity: c.cropName,
+            variety: c.variety,
+            grade: c.grade,
+            state: c.state,
+            mandi: targetMandi,
+            distanceKm: 32,
+            arrivalsQtl: 1150,
+            buyerDemandScore: 0.78,
+          });
+          state.currentPrediction = pred;
+          const [historyRes, mandiRes, buyersRes, timingRes] = await Promise.all([
+            negotiatorApi.getPriceHistory(c.cropName, c.state, targetMandi).catch(() => ({ records: [] })),
+            negotiatorApi.findBestMandi({
+              commodity: c.cropName,
+              grade: c.grade,
+              state: c.state,
+              quantityQtl: c.quantityQtl,
+              preferredMandi: c.preferredMandi,
+              predictedFairPrice: pred.predicted_modal_price,
+            }),
+            negotiatorApi.matchBuyers({
+              commodity: c.cropName,
+              grade: c.grade,
+              quantityQtl: c.quantityQtl,
+              state: c.state,
+              predictedFairPrice: pred.predicted_modal_price,
+              mode: state.mode,
+            }),
+            negotiatorApi.getSellTiming({
+              currentPricePerQtl: pred.predicted_modal_price,
+              predictedModalPrice: pred.predicted_modal_price,
+              marketTrend: pred.market_trend,
+              trendChangePct: pred.trend_change_pct,
+              perishability: c.perishability || 'Medium',
+              storageCostPerQtlPerDay: c.storageCostPerQtlPerDay || 4,
+            }),
+          ]);
+          state.currentMandiResult = mandiRes;
+          state.currentMatchedBuyers = buyersRes.matchedBuyers || [];
+          renderPredictionView(pred, historyRes.records || [], timingRes);
+          renderMandiComparisonView(mandiRes);
+          renderBuyerMatchView(buyersRes);
+          switchView('buyers');
+        } catch (err) {
+          showAlert(err.message, 'error');
+        }
+      });
+    });
 
     container.querySelectorAll('.btn-del-crop').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await negotiatorApi.deleteCrop(btn.dataset.delCrop);
+        try {
+          await negotiatorApi.deleteCrop(btn.dataset.delCrop);
+        } catch {
+          // Allow removing stale local-only cache entries too
+        }
+        const remaining = readMandiCache(MANDI_CROPS_CACHE_KEY).filter((x) => String(x._id) !== String(btn.dataset.delCrop));
+        writeMandiCache(MANDI_CROPS_CACHE_KEY, remaining);
         showAlert('Crop listing and its 5 GridFS images deleted.', 'info');
         await loadFarmerCropListings();
         await refreshDashboardStats();

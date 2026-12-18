@@ -2482,7 +2482,7 @@
             if (autoThreshText) autoThreshText.textContent = `Moisture < ${thresh}%`;
             if (autoStatusText) {
                 autoStatusText.textContent = enabled
-                    ? `* Explainability: Pump auto-triggers when soil moisture drops below ${thresh}% and no rain is predicted in the next 12 hours.`
+                    ? `* Explainability: Pump auto-triggers when soil moisture drops below ${thresh}% and no rain is predicted in the next 24 hours.`
                     : '* Auto-irrigation is currently paused. Toggle ON to enable moisture-based automatic watering.';
             }
         };

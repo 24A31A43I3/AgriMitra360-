@@ -1,0 +1,48 @@
+            <!-- ================================================================= -->
+            <!-- 5B. VIEW: WAITING FOR ADMIN APPROVAL -->
+            <!-- ================================================================= -->
+            <section id="view-onboarding-pending" class="app-view auth-center-wrapper">
+                <div class="w-full max-w-md mx-auto">
+                    <div class="bg-surface-container-lowest rounded-3xl p-7 sm:p-8 card-shadow border border-surface-container-high text-center space-y-5">
+                        <div id="pending-status-icon-wrap" class="w-16 h-16 rounded-full bg-tertiary-container text-on-tertiary-container mx-auto flex items-center justify-center shadow-sm">
+                            <span id="pending-status-icon" class="material-symbols-outlined text-[34px] animate-pulse">hourglass_top</span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <h1 id="pending-status-title" class="text-2xl font-extrabold text-primary">Waiting for Admin Approval</h1>
+                            <p id="pending-status-subtitle" class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                                Your farmer registration and farm details have been submitted. Once an AgriMitra Admin approves your account, you can access the full Smart Farm portal.
+                            </p>
+                        </div>
+
+                        <div class="bg-surface rounded-2xl p-4 border border-surface-container text-left text-xs space-y-1.5">
+                            <div class="flex justify-between gap-2">
+                                <span class="text-on-surface-variant font-semibold">Farmer Name</span>
+                                <span id="pending-farmer-name" class="font-bold text-primary">--</span>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-on-surface-variant font-semibold">Mobile</span>
+                                <span id="pending-farmer-mobile" class="font-bold text-primary">--</span>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-on-surface-variant font-semibold">Location</span>
+                                <span id="pending-farmer-location" class="font-bold text-primary">--</span>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <span class="text-on-surface-variant font-semibold">Crops</span>
+                                <span id="pending-farmer-crops" class="font-bold text-secondary">--</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 pt-1">
+                            <button id="pending-check-status-btn" type="button" class="w-full py-3.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-bold shadow-md flex items-center justify-center gap-2 transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                                <span>Check Approval Status</span>
+                            </button>
+                            <button id="pending-logout-btn" type="button" class="w-full py-2.5 rounded-full bg-surface-variant hover:bg-surface-container-high text-primary text-xs font-bold transition-colors">
+                                Switch Account / Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>

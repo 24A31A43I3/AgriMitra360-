@@ -203,8 +203,11 @@ function setupOnboardingListeners() {
     otpInputs.forEach((input, idx) => {
         input.addEventListener('input', (e) => {
             const val = e.target.value;
+            input.classList.remove('otp-digit-error', 'otp-digit-verified', 'otp-digit-pop');
             if (val.length >= 1) {
                 input.value = val.slice(-1);
+                void input.offsetWidth;
+                input.classList.add('otp-digit-pop');
                 if (idx < otpInputs.length - 1) {
                     otpInputs[idx + 1].focus();
                 }
@@ -245,20 +248,81 @@ function setupOnboardingListeners() {
     });
 
     if (verifyOtpBtn) {
+        const otpContainer = document.getElementById('otp-inputs-container');
+        const animStatus = document.getElementById('otp-anim-status');
+        const animRing = document.getElementById('otp-anim-ring');
+        const animIcon = document.getElementById('otp-anim-icon');
+        const animTitle = document.getElementById('otp-anim-title');
+        const animBar = document.getElementById('otp-anim-bar');
+
+        const setOtpAnimState = (state, msg) => {
+            if (!animStatus) return;
+            if (state === 'hidden') {
+                animStatus.classList.add('hidden');
+                return;
+            }
+            animStatus.classList.remove('hidden');
+            const orbit = animRing ? animRing.querySelector('.otp-orbit-ring') : null;
+            if (state === 'verifying') {
+                animStatus.className = 'rounded-2xl p-3.5 bg-secondary-container/35 border border-secondary/30 flex items-center justify-center gap-3 transition-all';
+                if (orbit) orbit.classList.remove('hidden');
+                if (animIcon) {
+                    animIcon.textContent = 'verified_user';
+                    animIcon.className = 'material-symbols-outlined text-[20px] text-secondary';
+                }
+                if (animTitle) animTitle.textContent = msg || 'Verifying OTP code...';
+                if (animBar) animBar.className = 'h-full bg-secondary rounded-full otp-sweep-bar';
+            } else if (state === 'success') {
+                animStatus.className = 'rounded-2xl p-3.5 bg-secondary-container border border-secondary flex items-center justify-center gap-3 transition-all otp-verified-pop';
+                if (orbit) orbit.classList.add('hidden');
+                if (animIcon) {
+                    animIcon.textContent = 'check_circle';
+                    animIcon.className = 'material-symbols-outlined text-[26px] text-secondary otp-verified-pop';
+                }
+                if (animTitle) animTitle.textContent = msg || 'OTP Verified! Opening your farm...';
+                if (animBar) {
+                    animBar.className = 'h-full bg-secondary rounded-full transition-all duration-300';
+                    animBar.style.width = '100%';
+                }
+            }
+        };
+
+        const playOtpSuccessAnimation = async (message) => {
+            setOtpAnimState('success', message);
+            otpInputs.forEach((inp, i) => {
+                if (inp.value) {
+                    setTimeout(() => inp.classList.add('otp-digit-verified'), i * 55);
+                }
+            });
+            await new Promise(r => setTimeout(r, 650));
+        };
+
+        const playOtpErrorAnimation = () => {
+            setOtpAnimState('hidden');
+            if (otpContainer) {
+                otpContainer.classList.remove('otp-shake');
+                void otpContainer.offsetWidth;
+                otpContainer.classList.add('otp-shake');
+            }
+            otpInputs.forEach(inp => inp.classList.add('otp-digit-error'));
+        };
+
         verifyOtpBtn.addEventListener('click', async (e) => {
             e.preventDefault();
             const code = Array.from(otpInputs).map(i => i.value).join('').trim();
             const phone = mobileInput ? mobileInput.value.trim() : AppState.profile.mobile;
 
             if (code.length < 4) {
+                playOtpErrorAnimation();
                 showToast('Please enter the OTP verification code', 'error');
                 return;
             }
 
-            // Loading State
+            // Animated Loading State
             const originalBtnContent = verifyOtpBtn.innerHTML;
             verifyOtpBtn.disabled = true;
-            verifyOtpBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Verifying OTP via Twilio...';
+            verifyOtpBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Verifying OTP...';
+            setOtpAnimState('verifying', 'Verifying OTP code...');
 
             try {
                 let verifyResult = null;
@@ -283,13 +347,22 @@ function setupOnboardingListeners() {
                         AppState.profile.crops = Array.isArray(u.crops) && u.crops.length ? u.crops : AppState.profile.crops;
                         AppState.profile.primaryCrop = u.primaryCrop || (AppState.profile.crops && AppState.profile.crops[0]) || AppState.profile.primaryCrop;
                         AppState.profile.cropStage = u.cropStage || AppState.profile.cropStage;
+                        AppState.profile.photoUrl = u.photoUrl || AppState.profile.photoUrl || '';
+                        AppState.profile.approvalStatus = u.approvalStatus || 'APPROVED';
+                        AppState.profile.rejectionReason = u.rejectionReason || '';
                         AppState.profile.onboardingCompleted = true;
 
                         syncFieldsWithUserProfile();
                         localStorage.setItem('agrimitra_onboarding_completed', 'true');
                         saveState();
-                        showToast(`Welcome back, ${AppState.profile.name}!`, 'check_circle');
-                        navigateTo('home');
+                        await playOtpSuccessAnimation(`Verified! Welcome back, ${AppState.profile.name}`);
+                        if (AppState.profile.approvalStatus !== 'APPROVED') {
+                            showToast('Your account is waiting for Admin approval.', 'hourglass_top');
+                            navigateTo('onboarding-pending');
+                        } else {
+                            showToast(`Welcome back, ${AppState.profile.name}!`, 'check_circle');
+                            navigateTo('home');
+                        }
                     } else {
                         // New farmer: clear all prefilled profile & form fields
                         AppState.profile.mobile = (u && u.phone) || phone;
@@ -307,6 +380,7 @@ function setupOnboardingListeners() {
                         localStorage.removeItem('agrimitra_fields');
                         resetOnboardingFormFields();
                         saveState();
+                        await playOtpSuccessAnimation('OTP Verified! Setting up your farm...');
                         showToast('Phone verified! Please enter your farm details.', 'check_circle');
                         navigateTo('onboarding-farm');
                     }
@@ -315,13 +389,16 @@ function setupOnboardingListeners() {
                     const savedPhone = (AppState.profile.mobile || '').replace(/\D/g, '').slice(-10);
                     const enteredPhone = (phone || '').replace(/\D/g, '').slice(-10);
                     const hasLocalProfile = localStorage.getItem('agrimitra_onboarding_completed') === 'true' && savedPhone && savedPhone === enteredPhone;
+                    await playOtpSuccessAnimation('OTP Verified! Opening AgriMitra...');
                     showToast(`OTP ${code} verified (Demo Mode)`, 'check_circle');
                     navigateTo(hasLocalProfile ? 'home' : 'onboarding-farm');
                 } else {
+                    playOtpErrorAnimation();
                     showToast(verifyResult?.message || 'Invalid or expired OTP code', 'error');
                 }
             } catch (err) {
                 console.error('Error verifying OTP:', err);
+                playOtpErrorAnimation();
                 showToast('Network error during verification', 'error');
             } finally {
                 verifyOtpBtn.disabled = false;
@@ -538,7 +615,7 @@ function setupOnboardingListeners() {
             });
 
             if (selectedCrops.length === 0) {
-                selectedCrops.push('Cotton');
+                selectedCrops.push('Rice / Paddy');
             }
 
             AppState.profile.crops = selectedCrops;
@@ -558,6 +635,7 @@ function setupOnboardingListeners() {
             completeOnboardingBtn.disabled = true;
             completeOnboardingBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Saving Profile...';
 
+            let savedApproval = 'PENDING';
             try {
                 // Asynchronously save complete profile (Name, Age, Area, Pincode, Crops) to MongoDB Atlas
                 if (window.AgriMitraAPI && window.AgriMitraAPI.auth.isLoggedIn()) {
@@ -574,6 +652,9 @@ function setupOnboardingListeners() {
                         primaryCrop: AppState.profile.primaryCrop,
                         cropStage: AppState.profile.cropStage,
                     });
+                    if (res && res.user && res.user.approvalStatus) {
+                        savedApproval = res.user.approvalStatus;
+                    }
                     console.log('MongoDB Atlas update response:', res);
                 }
             } catch (saveErr) {
@@ -583,10 +664,92 @@ function setupOnboardingListeners() {
                 completeOnboardingBtn.innerHTML = originalBtnText;
             }
 
+            AppState.profile.approvalStatus = savedApproval;
+            saveState();
 
-            showToast(`Welcome ${AppState.profile.name}! All details & crops saved in MongoDB Atlas.`, 'verified');
-            navigateTo('home');
+            if (savedApproval === 'APPROVED') {
+                showToast(`Welcome ${AppState.profile.name}! All details & crops saved in MongoDB Atlas.`, 'verified');
+                navigateTo('home');
+            } else {
+                showToast(`Registration submitted for ${AppState.profile.name}! Waiting for Admin approval.`, 'hourglass_top');
+                navigateTo('onboarding-pending');
+            }
         });
+    }
+}
+
+function renderPendingApprovalView() {
+    const p = AppState.profile || {};
+    const status = p.approvalStatus || 'PENDING';
+    const isRejected = status === 'REJECTED';
+
+    const iconWrap = document.getElementById('pending-status-icon-wrap');
+    const iconEl = document.getElementById('pending-status-icon');
+    const titleEl = document.getElementById('pending-status-title');
+    const subEl = document.getElementById('pending-status-subtitle');
+
+    if (iconWrap) {
+        iconWrap.className = isRejected
+            ? 'w-16 h-16 rounded-full bg-error-container text-error mx-auto flex items-center justify-center shadow-sm'
+            : 'w-16 h-16 rounded-full bg-tertiary-container text-on-tertiary-container mx-auto flex items-center justify-center shadow-sm';
+    }
+    if (iconEl) {
+        iconEl.textContent = isRejected ? 'cancel' : 'hourglass_top';
+        iconEl.classList.toggle('animate-pulse', !isRejected);
+    }
+    if (titleEl) {
+        titleEl.textContent = isRejected ? 'Registration Not Approved' : 'Waiting for Admin Approval';
+    }
+    if (subEl) {
+        subEl.textContent = isRejected
+            ? (p.rejectionReason ? `Reason: ${p.rejectionReason}` : 'Your registration was rejected by AgriMitra Admin.')
+            : 'Your farmer registration and farm details have been submitted. Once an AgriMitra Admin approves your account, you can access the full Smart Farm portal.';
+    }
+
+    const nEl = document.getElementById('pending-farmer-name');
+    const mEl = document.getElementById('pending-farmer-mobile');
+    const lEl = document.getElementById('pending-farmer-location');
+    const cEl = document.getElementById('pending-farmer-crops');
+    if (nEl) nEl.textContent = p.name || '--';
+    if (mEl) mEl.textContent = p.mobile || p.phone || '--';
+    if (lEl) lEl.textContent = p.location || p.area || '--';
+    if (cEl) cEl.textContent = (Array.isArray(p.crops) && p.crops.length ? p.crops.join(', ') : p.primaryCrop) || '--';
+
+    const checkBtn = document.getElementById('pending-check-status-btn');
+    if (checkBtn) {
+        checkBtn.onclick = async () => {
+            if (!window.AgriMitraAPI || !window.AgriMitraAPI.auth) return;
+            checkBtn.disabled = true;
+            try {
+                const me = await window.AgriMitraAPI.auth.getProfile();
+                const u = me && me.user;
+                if (u && u.approvalStatus === 'APPROVED') {
+                    AppState.profile.approvalStatus = 'APPROVED';
+                    saveState();
+                    showToast('Account approved by Admin! Welcome to AgriMitra 360°.', 'check_circle');
+                    navigateTo('home');
+                } else {
+                    if (u && u.approvalStatus) {
+                        AppState.profile.approvalStatus = u.approvalStatus;
+                        AppState.profile.rejectionReason = u.rejectionReason || '';
+                        saveState();
+                        renderPendingApprovalView();
+                    }
+                    showToast(u && u.approvalStatus === 'REJECTED' ? 'Registration was rejected by Admin.' : 'Still waiting for Admin approval.', 'hourglass_top');
+                }
+            } catch (_) {
+                showToast('Unable to check status right now.', 'error');
+            } finally {
+                checkBtn.disabled = false;
+            }
+        };
+    }
+
+    const logoutBtn = document.getElementById('pending-logout-btn');
+    if (logoutBtn) {
+        logoutBtn.onclick = () => {
+            if (typeof window.logoutFarmer === 'function') window.logoutFarmer();
+        };
     }
 }
 

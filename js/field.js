@@ -24,6 +24,7 @@ function setupFieldDivisionActions(activeField) {
     const stageSelect = document.getElementById('field-modal-stage');
     const plantedDateInput = document.getElementById('field-modal-planted-date');
     const daysPreviewEl = document.getElementById('field-modal-days-preview');
+    const plantedLockMsgEl = document.getElementById('field-modal-planted-lock-msg');
 
     const totalFarmLand = parseFloat(AppState.profile?.landSize) || 5;
 
@@ -39,16 +40,59 @@ function setupFieldDivisionActions(activeField) {
         return d.toISOString().split('T')[0];
     };
 
+    const mapCycleIndexToModalStage = (idx) => {
+        if (idx <= 0) return 'Sowing Stage';
+        if (idx === 1) return 'Vegetative Stage';
+        if (idx === 2) return 'Flowering Stage';
+        if (idx === 3 || idx === 4) return 'Grain / Boll Filling';
+        return 'Harvest Ready';
+    };
+
+    const computeCycleFromPlantedDate = (cropName, dateStr, fallbackStage = 'Sowing Stage') => {
+        const cycle = generateCropCycleForCrop(cropName, fallbackStage);
+        if (dateStr) {
+            const days = calcDaysSincePlanted(dateStr);
+            cycle.currentDay = Math.min(days, cycle.totalDays);
+            cycle.daysElapsed = cycle.currentDay;
+            cycle.progressPercent = Math.min(100, Math.round((cycle.currentDay / cycle.totalDays) * 100));
+            cycle.sowingDate = new Date(dateStr + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            const matchedIdx = (cycle.stages || []).findIndex(s => {
+                const nums = (s.dayRange || '').match(/\d+/g);
+                if (!nums || nums.length === 0) return false;
+                const minD = parseInt(nums[0], 10);
+                const maxD = nums[1] ? parseInt(nums[1], 10) : Infinity;
+                return days >= minD && days <= maxD;
+            });
+            if (matchedIdx !== -1) {
+                cycle.currentStageIndex = matchedIdx;
+            } else if (days > cycle.totalDays && cycle.stages && cycle.stages.length > 0) {
+                cycle.currentStageIndex = cycle.stages.length - 1;
+            }
+        }
+        return cycle;
+    };
+
     const updateDaysPreview = () => {
-        if (!daysPreviewEl || !plantedDateInput) return;
+        if (!plantedDateInput) return;
         const days = calcDaysSincePlanted(plantedDateInput.value);
-        daysPreviewEl.textContent = `Day ${days} since planting`;
+        const currentCrop = cropSelect ? cropSelect.value : 'Rice / Paddy';
+        const cycle = computeCycleFromPlantedDate(currentCrop, plantedDateInput.value);
+        const stageName = cycle.stages?.[cycle.currentStageIndex]?.name || 'Sowing Stage';
+        if (daysPreviewEl) {
+            daysPreviewEl.textContent = `Day ${days} • ${stageName}`;
+        }
+        if (stageSelect) {
+            stageSelect.value = mapCycleIndexToModalStage(cycle.currentStageIndex);
+        }
     };
 
     if (plantedDateInput) {
         plantedDateInput.max = new Date().toISOString().split('T')[0];
         plantedDateInput.oninput = updateDaysPreview;
         plantedDateInput.onchange = updateDaysPreview;
+    }
+    if (cropSelect) {
+        cropSelect.onchange = updateDaysPreview;
     }
 
     const openModal = (mode, targetField) => {
@@ -66,25 +110,52 @@ function setupFieldDivisionActions(activeField) {
             remainingEl.textContent = `Total Farm: ${totalFarmLand} Acres • Available to allocate: ${available} Acres`;
         }
 
+        const normalizeFieldCrop = (c) => (String(c || '').toLowerCase().includes('tomato') ? 'Tomato' : 'Rice / Paddy');
+
         if (mode === 'edit' && targetField) {
+            const editsUsed = targetField.plantedDateEdits || 0;
+            const dateVal = targetField.plantedDate || toDateInputValue(targetField.cropCycle?.currentDay || targetField.cropCycle?.daysElapsed || 1);
+            if (!targetField.plantedDate) targetField.plantedDate = dateVal;
+
             if (nameInput) nameInput.value = targetField.name || '';
-            if (cropSelect) cropSelect.value = targetField.crop || 'Rice / Paddy';
+            if (cropSelect) cropSelect.value = normalizeFieldCrop(targetField.crop);
             if (acresInput) acresInput.value = targetField.acres || 1;
             if (soilSelect) soilSelect.value = targetField.soil || 'Alluvial Loam';
-            if (stageSelect) stageSelect.value = targetField.stage || 'Sowing Stage';
             if (plantedDateInput) {
-                plantedDateInput.value = targetField.plantedDate || toDateInputValue(targetField.cropCycle?.daysElapsed || 1);
+                plantedDateInput.value = dateVal;
+                plantedDateInput.disabled = editsUsed >= 1;
+                plantedDateInput.classList.toggle('opacity-60', editsUsed >= 1);
+                plantedDateInput.classList.toggle('cursor-not-allowed', editsUsed >= 1);
+            }
+            if (plantedLockMsgEl) {
+                if (editsUsed >= 1) {
+                    plantedLockMsgEl.textContent = 'Planted date is locked. Delete this field and add a new field to change the date.';
+                    plantedLockMsgEl.className = 'text-[11px] font-bold text-error';
+                } else {
+                    plantedLockMsgEl.textContent = 'You can change the planted date once. After saving, it becomes permanent.';
+                    plantedLockMsgEl.className = 'text-[11px] font-semibold text-on-surface-variant';
+                }
             }
         } else {
             const nextIdx = AppState.fields.length + 1;
+            const hasRice = AppState.fields.some(f => String(f.crop || '').toLowerCase().includes('rice'));
             if (nameInput) nameInput.value = `Field 0${nextIdx} - Plot ${nextIdx}`;
-            if (cropSelect) cropSelect.value = 'Wheat';
+            if (cropSelect) cropSelect.value = hasRice ? 'Tomato' : 'Rice / Paddy';
             if (acresInput) acresInput.value = available > 0 ? Math.min(1, available) : 1;
             if (soilSelect) soilSelect.value = AppState.profile?.soilType || 'Alluvial Loam';
-            if (stageSelect) stageSelect.value = 'Sowing Stage';
             if (plantedDateInput) {
                 plantedDateInput.value = new Date().toISOString().split('T')[0];
+                plantedDateInput.disabled = false;
+                plantedDateInput.classList.remove('opacity-60', 'cursor-not-allowed');
             }
+            if (plantedLockMsgEl) {
+                plantedLockMsgEl.textContent = 'You can change the planted date once after creation; then it locks permanently.';
+                plantedLockMsgEl.className = 'text-[11px] font-semibold text-on-surface-variant';
+            }
+        }
+        if (stageSelect) {
+            stageSelect.disabled = true;
+            stageSelect.classList.add('opacity-80', 'cursor-not-allowed');
         }
         updateDaysPreview();
 
@@ -95,7 +166,16 @@ function setupFieldDivisionActions(activeField) {
         if (modal) modal.classList.add('hidden');
     };
 
-    if (addBtn) addBtn.onclick = () => openModal('create', null);
+    if (addBtn) {
+        addBtn.classList.toggle('hidden', AppState.fields.length >= 2);
+        addBtn.onclick = () => {
+            if (AppState.fields.length >= 2) {
+                showToast('Maximum 2 fields (Rice / Paddy & Tomato) are supported.', 'warning');
+                return;
+            }
+            openModal('create', null);
+        };
+    }
     if (editBtn) editBtn.onclick = () => openModal('edit', activeField);
     if (closeBtn) closeBtn.onclick = closeModal;
     if (cancelBtn) cancelBtn.onclick = closeModal;
@@ -120,7 +200,8 @@ function setupFieldDivisionActions(activeField) {
     if (saveBtn) {
         saveBtn.onclick = () => {
             const name = nameInput ? nameInput.value.trim() : '';
-            const crop = cropSelect ? cropSelect.value : 'Rice / Paddy';
+            const rawCrop = cropSelect ? cropSelect.value : 'Rice / Paddy';
+            const crop = String(rawCrop).toLowerCase().includes('tomato') ? 'Tomato' : 'Rice / Paddy';
             const acres = acresInput ? Math.round((parseFloat(acresInput.value) || 0) * 10) / 10 : 0;
             const soil = soilSelect ? soilSelect.value : 'Alluvial Loam';
             const stage = stageSelect ? stageSelect.value : 'Sowing Stage';
@@ -145,46 +226,46 @@ function setupFieldDivisionActions(activeField) {
                 return;
             }
 
-            const plantedDate = plantedDateInput ? plantedDateInput.value : '';
-            const cropCycle = generateCropCycleForCrop(crop, stage);
-
-            if (plantedDate) {
-                const days = calcDaysSincePlanted(plantedDate);
-                cropCycle.daysElapsed = Math.min(days, cropCycle.totalDays);
-                cropCycle.progressPercent = Math.min(100, Math.round((cropCycle.daysElapsed / cropCycle.totalDays) * 100));
-                cropCycle.sowingDate = new Date(plantedDate + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-                const matchedIdx = (cropCycle.stages || []).findIndex(s => {
-                    const nums = (s.dayRange || '').match(/\d+/g);
-                    if (!nums || nums.length === 0) return false;
-                    const minD = parseInt(nums[0], 10);
-                    const maxD = nums[1] ? parseInt(nums[1], 10) : Infinity;
-                    return days >= minD && days <= maxD;
-                });
-                if (matchedIdx !== -1) {
-                    cropCycle.currentStageIndex = matchedIdx;
-                }
-            }
+            let effectivePlantedDate = plantedDateInput ? plantedDateInput.value : '';
 
             if (fieldModalMode === 'edit' && fieldModalEditId) {
                 const target = AppState.fields.find(f => f.id === fieldModalEditId);
                 if (target) {
+                    const editsUsed = target.plantedDateEdits || 0;
+                    const prevDate = target.plantedDate || toDateInputValue(target.cropCycle?.currentDay || target.cropCycle?.daysElapsed || 1);
+                    if (editsUsed >= 1) {
+                        if (effectivePlantedDate && effectivePlantedDate !== prevDate) {
+                            showToast('Planted date is locked. Delete this field and add a new field to change the date.', 'error');
+                            return;
+                        }
+                        effectivePlantedDate = prevDate;
+                    } else if (effectivePlantedDate && effectivePlantedDate !== prevDate) {
+                        target.plantedDateEdits = 1;
+                    } else {
+                        effectivePlantedDate = prevDate;
+                    }
+
+                    const cropCycle = computeCycleFromPlantedDate(crop, effectivePlantedDate, stage);
                     target.name = name;
                     target.crop = crop;
                     target.acres = acres;
                     target.soil = soil;
-                    target.plantedDate = plantedDate;
+                    target.plantedDate = effectivePlantedDate;
                     target.stage = cropCycle.stages[cropCycle.currentStageIndex]?.name || stage;
                     target.cropCycle = cropCycle;
+                    selectedCycleStageIndex = cropCycle.currentStageIndex;
+                    showToast(`Updated ${name} (${crop} • ${acres} Acres • Day ${cropCycle.currentDay})`, 'check_circle');
                 }
-                showToast(`Updated ${name} (${crop} • ${acres} Acres • Day ${cropCycle.daysElapsed})`, 'check_circle');
             } else {
+                const cropCycle = computeCycleFromPlantedDate(crop, effectivePlantedDate, stage);
                 const newField = {
                     id: `field-${Date.now()}`,
                     name,
                     crop,
                     acres,
                     soil,
-                    plantedDate,
+                    plantedDate: effectivePlantedDate,
+                    plantedDateEdits: 0,
                     stage: cropCycle.stages[cropCycle.currentStageIndex]?.name || stage,
                     moisture: 48,
                     moistureStatus: 'Optimal',
@@ -202,7 +283,8 @@ function setupFieldDivisionActions(activeField) {
                 };
                 AppState.fields.push(newField);
                 AppState.activeFieldId = newField.id;
-                showToast(`Added ${name} (${crop} • ${acres} Acres • Day ${cropCycle.daysElapsed})`, 'add_circle');
+                selectedCycleStageIndex = cropCycle.currentStageIndex;
+                showToast(`Added ${name} (${crop} • ${acres} Acres • Day ${cropCycle.currentDay})`, 'add_circle');
             }
 
             AppState.profile.crops = [...new Set(AppState.fields.map(f => f.crop))];
@@ -212,6 +294,118 @@ function setupFieldDivisionActions(activeField) {
             renderSmartField({ animateCycle: true });
         };
     }
+}
+
+function renderDualFieldSplit(activeField) {
+    const splitSection = document.getElementById('field-dual-split-section');
+    const splitGrid = document.getElementById('field-dual-split-grid');
+    const countBadge = document.getElementById('field-split-count-badge');
+    if (!splitSection || !splitGrid) return;
+
+    const fields = Array.isArray(AppState.fields) ? AppState.fields : [];
+    if (fields.length < 2) {
+        splitSection.classList.add('hidden');
+        splitGrid.innerHTML = '';
+        return;
+    }
+
+    splitSection.classList.remove('hidden');
+    if (countBadge) {
+        countBadge.textContent = `${fields.length} Plots Active`;
+    }
+
+    splitGrid.innerHTML = fields.map((f, idx) => {
+        const isActive = activeField && f.id === activeField.id;
+        const moisture = Math.max(0, Math.min(100, Number(f.moisture) || 0));
+        const isLow = moisture < (f.autoThreshold || 35);
+        const temp = f.temp ?? '--';
+        const hum = f.humidity ?? '--';
+        const day = f.cropCycle?.currentDay || f.cropCycle?.daysElapsed || 1;
+        const totalDays = f.cropCycle?.totalDays || 130;
+        const stageName = f.cropCycle?.stages?.[f.cropCycle?.currentStageIndex || 0]?.name || f.stage || 'Growing';
+        const waterL = Math.round(Number(f.waterUsedToday) || 0);
+        const safeId = String(f.id).replace(/'/g, "\\'");
+
+        return `
+        <div onclick="AppState.activeFieldId='${safeId}'; renderSmartField({ animateCycle: true });"
+             class="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-white via-white to-emerald-50/40 border ${isActive ? 'border-emerald-500 ring-2 ring-emerald-500/30 shadow-[0_22px_45px_-14px_rgba(16,108,74,0.35)]' : 'border-emerald-900/15 shadow-[0_16px_36px_-14px_rgba(12,49,33,0.22)] hover:border-emerald-400'} transition-all duration-200 cursor-pointer flex flex-col justify-between">
+            <!-- 3D Top Card Header -->
+            <div class="bg-gradient-to-r ${isActive ? 'from-[#0c3121] to-[#14583c]' : 'from-[#184735] to-[#1e6047]'} text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm p-1 border border-white/25 shadow-md shrink-0">
+                        <img src="/assets/icons/smart_field_3d.jpg" alt="${f.name}" class="w-full h-full object-cover rounded-xl"/>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Plot ${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-[10px] font-bold text-emerald-100">${f.crop} • ${f.acres} Ac</span>
+                        </div>
+                        <h4 class="text-base font-extrabold text-white truncate mt-0.5">${f.name}</h4>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${isActive ? 'bg-emerald-400 text-[#0a291b] shadow-sm' : 'bg-white/15 text-emerald-100'}">
+                    ${isActive ? 'Focused' : 'Select'}
+                </span>
+            </div>
+
+            <!-- Body Metrics -->
+            <div class="p-5 space-y-4">
+                <!-- 3D Moisture Bar -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-primary flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px] ${isLow ? 'text-error' : 'text-secondary'}">water_drop</span>
+                            Soil Moisture
+                        </span>
+                        <span class="text-sm font-extrabold ${isLow ? 'text-error' : 'text-secondary'}">${moisture}%</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden shadow-inner">
+                        <div class="h-full rounded-full transition-all duration-500 ${isLow ? 'bg-gradient-to-r from-red-500 to-orange-400' : 'bg-gradient-to-r from-emerald-600 to-teal-400'}" style="width: ${moisture}%"></div>
+                    </div>
+                </div>
+
+                <!-- 3D Mini Sensor Pills -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="rounded-2xl bg-surface p-2.5 border border-surface-container shadow-xs">
+                        <span class="block text-[10px] font-bold text-on-surface-variant">Soil Temp</span>
+                        <span class="text-sm font-extrabold text-primary">${temp}°C</span>
+                    </div>
+                    <div class="rounded-2xl bg-surface p-2.5 border border-surface-container shadow-xs">
+                        <span class="block text-[10px] font-bold text-on-surface-variant">Humidity</span>
+                        <span class="text-sm font-extrabold text-primary">${hum}%</span>
+                    </div>
+                    <div class="rounded-2xl bg-surface p-2.5 border border-surface-container shadow-xs">
+                        <span class="block text-[10px] font-bold text-on-surface-variant">Water Today</span>
+                        <span class="text-sm font-extrabold text-primary">${waterL} L</span>
+                    </div>
+                </div>
+
+                <!-- Growth Stage Strip -->
+                <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Day ${day} of ${totalDays}</span>
+                        <span class="font-bold text-primary truncate block">${stageName}</span>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${f.autoEnabled ? 'bg-emerald-600 text-white' : 'bg-surface-container-high text-on-surface-variant'}">
+                        ${f.autoEnabled ? 'AUTO ON' : 'MANUAL'}
+                    </span>
+                </div>
+
+                <!-- Independent Pump & Auto Controls -->
+                <div class="flex items-center gap-2.5 pt-1" onclick="event.stopPropagation()">
+                    <button type="button" onclick="toggleFieldPump('${safeId}', ${!f.pumpState})"
+                            class="flex-1 py-2.5 px-3 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 ${f.pumpState ? 'bg-secondary hover:bg-secondary/90 text-on-secondary' : 'bg-primary hover:bg-primary-container text-on-primary'}">
+                        <img src="/assets/icons/water_pump_3d.jpg" alt="Pump" class="w-4 h-4 rounded-full object-cover"/>
+                        <span>${f.pumpState ? 'Stop Pump (ON)' : 'Start Pump (OFF)'}</span>
+                    </button>
+                    <button type="button" onclick="const fld = AppState.fields.find(x => x.id === '${safeId}'); if (fld) { fld.autoEnabled = !fld.autoEnabled; saveState(); renderSmartField(); }"
+                            class="px-3.5 py-2.5 rounded-full text-xs font-bold border transition-all active:scale-95 ${f.autoEnabled ? 'bg-secondary-container text-on-secondary-container border-secondary/30' : 'bg-surface text-on-surface-variant border-surface-container-high'}">
+                        ${f.autoEnabled ? 'Auto: ON' : 'Auto: OFF'}
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
 }
 
 function renderSmartField(options = {}) {
@@ -250,6 +444,7 @@ function renderSmartField(options = {}) {
     }
 
     setupFieldDivisionActions(field);
+    renderDualFieldSplit(field);
 
     // Title & metadata
     const titleEl = document.getElementById('field-title-text');
@@ -324,7 +519,7 @@ function renderSmartField(options = {}) {
         if (autoThreshText) autoThreshText.textContent = `Moisture < ${thresh}%`;
         if (autoStatusText) {
             autoStatusText.textContent = enabled
-                ? `* Explainability: Pump auto-triggers when soil moisture drops below ${thresh}% and no rain is predicted in the next 12 hours.`
+                ? `* Explainability: Pump auto-triggers when soil moisture drops below ${thresh}% and no rain is predicted in the next 24 hours.`
                 : '* Auto-irrigation is currently paused. Toggle ON to enable moisture-based automatic watering.';
         }
     };
@@ -342,9 +537,264 @@ function renderSmartField(options = {}) {
         };
     }
 
-    // Render Crop Cycle Tracker
+    // Render Crop Cycle Tracker & Crop Water/Temp Intelligence
     renderCropCycleTracker(field, options);
+    renderCropAgronomyPanel(field);
 }
+
+const FIELD_VARIETIES = {
+    paddy: [
+        'Sona Masuri (BPT-3291)',
+        'Samba Mashuri (BPT-5204)',
+        'Swarna (MTU-7029)',
+        'Arijala (Local)',
+        'Bondalu (Local)'
+    ],
+    tomato: [
+        'Arka Rakshak (Hybrid)',
+        'Pusa Ruby',
+        'Local Hybrid / Desi',
+        'Cherry Tomato'
+    ]
+};
+
+function syncFieldAgronomyToBackend(field) {
+    if (!field || !window.AgriMitraAPI || !window.AgriMitraAPI.iot) return;
+    window.AgriMitraAPI.iot.updateConfig({
+        crop: field.crop,
+        stage: field.stage,
+        acres: field.acres,
+        variety: field.variety,
+        establishmentMethod: field.establishmentMethod,
+        awdEnabled: Boolean(field.awdEnabled),
+        controlMode: field.autoEnabled ? 'AUTO' : 'MANUAL'
+    }).then((res) => {
+        if (res && res.automation) {
+            fetch('/api/status').then(r => r.json()).then(status => {
+                if (typeof window.updateFieldAgronomyFromStatus === 'function') {
+                    window.updateFieldAgronomyFromStatus(status);
+                }
+            }).catch(() => {});
+        }
+    }).catch(() => {});
+}
+
+function computeLocalAgronomyFallback(field) {
+    const isTomato = String(field.crop || '').toLowerCase().includes('tomato');
+    const stageStr = String(field.stage || '').toLowerCase();
+    const acres = Math.max(0.1, parseFloat(field.acres) || 1);
+    const areaM2 = Math.round(acres * 4046.86);
+    const tempVal = typeof field.temp === 'number' ? field.temp : null;
+    const humVal = typeof field.humidity === 'number' ? field.humidity : null;
+    const eto = tempVal ? Math.round(Math.max(2.2, Math.min(7.5, (0.17 * tempVal - 0.3) * (humVal ? Math.max(0.75, Math.min(1.25, 1.35 - (humVal / 140))) : 1))) * 10) / 10 : 4.2;
+
+    if (isTomato) {
+        let kc = 0.85, baseMm = 3.2, safeMax = 75, criticalLock = false;
+        if (stageStr.includes('sowing') || stageStr.includes('sapling') || stageStr.includes('nursery')) { kc = 0.50; baseMm = 1.5; safeMax = 72; }
+        else if (stageStr.includes('vegetative')) { kc = 0.75; baseMm = 2.5; safeMax = 75; }
+        else if (stageStr.includes('flowering')) { kc = 1.05; baseMm = 3.8; safeMax = 78; criticalLock = true; }
+        else if (stageStr.includes('fruit') || stageStr.includes('enlargement') || stageStr.includes('grain') || stageStr.includes('boll')) { kc = 1.15; baseMm = 4.8; safeMax = 78; criticalLock = true; }
+
+        const etc = Math.round(eto * kc * 10) / 10;
+        const netMm = Math.round(((etc + baseMm) / 2) * 10) / 10;
+        const grossMm = Math.round((netMm / 0.9) * 10) / 10;
+        const liters = Math.round(grossMm * areaM2);
+        return {
+            tempProfile: {
+                crop: 'Tomato',
+                optimalRangeC: '21–28°C',
+                liveTempC: tempVal,
+                status: tempVal === null ? 'Waiting for sensor' : (tempVal > 33 ? 'Heat Stress (>33°C)' : tempVal < 15 ? 'Cold Stress (<15°C)' : 'Optimal (21–28°C)'),
+                advisory: 'Optimal Tomato range is 21–28°C. Avoid moisture stress & heat spikes >33°C during flowering/fruit set.'
+            },
+            waterPlan: {
+                crop: 'Tomato',
+                method: 'Drip / Root-Zone Irrigation',
+                etoMmDay: eto,
+                kc,
+                grossDepthMm: grossMm,
+                depthCm: Math.round((grossMm / 10) * 100) / 100,
+                dailyTargetLiters: liters,
+                dailyTargetM3: Math.round((liters / 1000) * 100) / 100,
+                estimatedRuntimeMin: Math.round(liters / 42),
+                safeMaxMoisturePct: safeMax,
+                criticalLock,
+                awdActive: false,
+                guidance: 'Maintain uniform root-zone moisture via drip; avoid sudden heavy watering after dry spells.'
+            },
+            excessWaterAlert: { active: false }
+        };
+    }
+
+    let kc = 1.05, depthMm = 30, pondCm = '2–5 cm', safeMax = 85, criticalLock = false, awdAllowed = false;
+    if (stageStr.includes('transplant') || stageStr.includes('sowing') || stageStr.includes('nursery')) { kc = 1.05; depthMm = 15; pondCm = '1–2 cm'; criticalLock = true; }
+    else if (stageStr.includes('tillering') || stageStr.includes('vegetative')) { kc = 1.10; depthMm = 25; pondCm = '2–3 cm'; awdAllowed = true; }
+    else if (stageStr.includes('panicle') || stageStr.includes('flowering') || stageStr.includes('heading')) { kc = 1.20; depthMm = 50; pondCm = '~5 cm'; safeMax = 88; criticalLock = true; }
+    else if (stageStr.includes('harvest') || stageStr.includes('maturity')) { kc = 0.70; depthMm = 0; pondCm = '0 cm (Drain)'; safeMax = 65; }
+
+    const liters = Math.round(depthMm * areaM2);
+    return {
+        tempProfile: {
+            crop: 'Rice / Paddy',
+            optimalRangeC: '20–32°C',
+            liveTempC: tempVal,
+            status: tempVal === null ? 'Waiting for sensor' : (tempVal > 35 ? 'Heat Stress (>35°C)' : tempVal < 18 ? 'Cool Stress (<18°C)' : 'Optimal (20–32°C)'),
+            advisory: 'Optimal Paddy range is 20–32°C. Keep ~5 cm shallow ponding during flowering to protect from heat stress.'
+        },
+        waterPlan: {
+            crop: 'Rice / Paddy',
+            method: field.awdEnabled && awdAllowed ? 'Safe AWD (15 cm tube -> 5 cm refill)' : `${field.establishmentMethod || 'Transplanted'} • ${pondCm}`,
+            etoMmDay: eto,
+            kc,
+            grossDepthMm: depthMm,
+            depthCm: Math.round((depthMm / 10) * 100) / 100,
+            dailyTargetLiters: liters,
+            dailyTargetM3: Math.round((liters / 1000) * 100) / 100,
+            estimatedRuntimeMin: Math.round(liters / 42),
+            safeMaxMoisturePct: safeMax,
+            criticalLock,
+            awdActive: Boolean(field.awdEnabled && awdAllowed && !criticalLock),
+            guidance: criticalLock ? 'Critical stage: maintain shallow ponding; AWD drying is locked.' : 'Follow stage-wise ponding depth; enable Safe AWD during active tillering.'
+        },
+        excessWaterAlert: { active: false }
+    };
+}
+
+function renderCropAgronomyPanel(field) {
+    if (!field) return;
+    if (typeof window.updateFieldAgronomyFromStatus === 'function') {
+        window.updateFieldAgronomyFromStatus({ agronomy: computeLocalAgronomyFallback(field) });
+    }
+    const isTomato = String(field.crop || '').toLowerCase().includes('tomato');
+    const varietySel = document.getElementById('field-variety-select');
+    const estWrap = document.getElementById('field-est-wrap');
+    const estSel = document.getElementById('field-est-select');
+    const awdWrap = document.getElementById('field-awd-wrap');
+    const awdToggle = document.getElementById('field-awd-toggle');
+    const depthInput = document.getElementById('field-calc-depth-mm');
+    const areaLabel = document.getElementById('field-calc-area-label');
+    const calcResult = document.getElementById('field-calc-result-text');
+
+    const areaM2 = Math.round((parseFloat(field.acres) || 1) * 4046.86);
+    if (areaLabel) areaLabel.textContent = `${areaM2.toLocaleString('en-IN')} m² (${field.acres} Ac)`;
+
+    const updateCalc = () => {
+        if (!depthInput || !calcResult) return;
+        const mm = Math.max(1, Number(depthInput.value) || 25);
+        const liters = Math.round(mm * areaM2);
+        const m3 = Math.round((liters / 1000) * 100) / 100;
+        const min = Math.round(liters / 42);
+        calcResult.textContent = `${liters.toLocaleString('en-IN')} L (${m3} m³ • ${min} min)`;
+    };
+    if (depthInput) {
+        depthInput.oninput = updateCalc;
+        updateCalc();
+    }
+
+    if (varietySel) {
+        const list = isTomato ? FIELD_VARIETIES.tomato : FIELD_VARIETIES.paddy;
+        varietySel.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+        if (!field.variety || !list.includes(field.variety)) {
+            field.variety = list[0];
+        }
+        varietySel.value = field.variety;
+        varietySel.onchange = () => {
+            field.variety = varietySel.value;
+            saveState();
+            syncFieldAgronomyToBackend(field);
+        };
+    }
+
+    if (estWrap) estWrap.classList.toggle('hidden', isTomato);
+    if (awdWrap) awdWrap.classList.toggle('hidden', isTomato);
+
+    if (estSel && !isTomato) {
+        estSel.value = field.establishmentMethod || 'Transplanted';
+        estSel.onchange = () => {
+            field.establishmentMethod = estSel.value;
+            saveState();
+            syncFieldAgronomyToBackend(field);
+        };
+    }
+
+    if (awdToggle && !isTomato) {
+        awdToggle.checked = Boolean(field.awdEnabled);
+        awdToggle.onchange = () => {
+            field.awdEnabled = Boolean(awdToggle.checked);
+            saveState();
+            syncFieldAgronomyToBackend(field);
+        };
+    }
+
+    syncFieldAgronomyToBackend(field);
+}
+
+window.updateFieldAgronomyFromStatus = function (statusData) {
+    if (!statusData || !statusData.agronomy) return;
+    const { tempProfile, waterPlan, excessWaterAlert } = statusData.agronomy;
+
+    const banner = document.getElementById('field-excess-water-banner');
+    const bannerTitle = document.getElementById('field-excess-water-title');
+    const bannerMsg = document.getElementById('field-excess-water-msg');
+    if (banner) {
+        if (excessWaterAlert && excessWaterAlert.active) {
+            banner.classList.remove('hidden');
+            if (bannerTitle) bannerTitle.textContent = excessWaterAlert.title || 'Excess Watering Alert!';
+            if (bannerMsg) bannerMsg.textContent = excessWaterAlert.message || '';
+        } else {
+            banner.classList.add('hidden');
+        }
+    }
+
+    const lockBadge = document.getElementById('field-agro-lock-badge');
+    if (lockBadge && waterPlan) {
+        if (waterPlan.criticalLock) {
+            lockBadge.textContent = 'Critical Stage Lock (No Drying)';
+            lockBadge.className = 'px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary-container text-xs font-bold w-fit';
+        } else if (waterPlan.awdActive) {
+            lockBadge.textContent = 'Safe AWD Active';
+            lockBadge.className = 'px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold w-fit';
+        } else {
+            lockBadge.textContent = `${waterPlan.crop} • Active Plan`;
+            lockBadge.className = 'px-3 py-1 rounded-full bg-surface-container text-xs font-bold text-primary w-fit';
+        }
+    }
+
+    if (tempProfile) {
+        const tVal = document.getElementById('field-agro-temp-val');
+        const tStatus = document.getElementById('field-agro-temp-status');
+        const tAdv = document.getElementById('field-agro-temp-advisory');
+        if (tVal) {
+            const liveTxt = tempProfile.liveTempC !== null ? `${tempProfile.liveTempC}°C` : '--°C';
+            tVal.textContent = `${liveTxt} / ${tempProfile.optimalRangeC}`;
+        }
+        if (tStatus) {
+            tStatus.textContent = tempProfile.status;
+            tStatus.className = tempProfile.status.includes('Stress')
+                ? 'text-[11px] font-bold text-error block'
+                : 'text-[11px] font-bold text-secondary block';
+        }
+        if (tAdv) tAdv.textContent = tempProfile.advisory;
+    }
+
+    if (waterPlan) {
+        const dVal = document.getElementById('field-agro-depth-val');
+        const mVal = document.getElementById('field-agro-method-val');
+        const lVal = document.getElementById('field-agro-liters-val');
+        const m3Val = document.getElementById('field-agro-m3-val');
+        const rVal = document.getElementById('field-agro-runtime-val');
+        const etoVal = document.getElementById('field-agro-eto-val');
+        const gText = document.getElementById('field-agro-guidance-text');
+
+        if (dVal) dVal.textContent = `${waterPlan.grossDepthMm} mm (${waterPlan.depthCm} cm)`;
+        if (mVal) mVal.textContent = waterPlan.method;
+        if (lVal) lVal.textContent = `${Number(waterPlan.dailyTargetLiters || 0).toLocaleString('en-IN')} L/day`;
+        if (m3Val) m3Val.textContent = `${waterPlan.dailyTargetM3} m³ • Safe Max: ${waterPlan.safeMaxMoisturePct}%`;
+        if (rVal) rVal.textContent = `${waterPlan.estimatedRuntimeMin} min`;
+        if (etoVal) etoVal.textContent = `ETo: ${waterPlan.etoMmDay} mm/d • Kc: ${waterPlan.kc}`;
+        if (gText) gText.textContent = waterPlan.guidance;
+    }
+};
 
 let selectedCycleStageIndex = null;
 let lastCycleFieldId = null;

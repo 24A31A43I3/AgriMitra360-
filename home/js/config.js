@@ -1,7 +1,7 @@
 /* AgriMitra 360° Home Configuration (Connected to Live AppState & IoT) */
 window.AgriConfig = {
   baseUrl: '',
-  pollMs: 3000,
+  pollMs: 1000,
   listPollMs: 15000,
   staleAfterMs: 120000,
   confirmTimeoutMs: 15000,

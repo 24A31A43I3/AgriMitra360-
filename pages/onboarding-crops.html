@@ -8,54 +8,22 @@
                         <p class="text-sm text-on-surface-variant" data-i18n="whatGrowingSub">Select your primary crops to tailor your insights.</p>
                     </div>
 
-                    <!-- Bento Grid for Crops -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        <!-- Cotton -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Cotton">
-                            <div class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">spa</span>
-                            </div>
-                            <span class="text-sm font-bold text-primary">Cotton</span>
-                        </button>
-
-                        <!-- Wheat -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Wheat">
-                            <div class="w-14 h-14 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]">grass</span>
-                            </div>
-                            <span class="text-sm font-bold text-primary">Wheat</span>
-                        </button>
-
+                    <!-- Bento Grid for Crops (Fixed to Rice / Paddy & Tomato) -->
+                    <div class="grid grid-cols-2 gap-4">
                         <!-- Rice / Paddy -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Rice / Paddy">
-                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]">grain</span>
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-5 flex flex-col items-center justify-center gap-2.5 aspect-square card-shadow" data-crop="Rice / Paddy">
+                            <div class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[34px]" style="font-variation-settings: 'FILL' 1;">grain</span>
                             </div>
-                            <span class="text-sm font-bold text-primary">Rice / Paddy</span>
+                            <span class="text-sm font-bold text-primary" data-i18n="cropRicePaddy">Rice / Paddy</span>
                         </button>
 
-                        <!-- Sugarcane -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Sugarcane">
-                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]">nature</span>
+                        <!-- Tomato -->
+                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-5 flex flex-col items-center justify-center gap-2.5 aspect-square card-shadow" data-crop="Tomato">
+                            <div class="w-16 h-16 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+                                <span class="material-symbols-outlined text-[34px]" style="font-variation-settings: 'FILL' 1;">nutrition</span>
                             </div>
-                            <span class="text-sm font-bold text-primary">Sugarcane</span>
-                        </button>
-
-                        <!-- Maize / Corn -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Maize">
-                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]">compost</span>
-                            </div>
-                            <span class="text-sm font-bold text-primary">Maize / Corn</span>
-                        </button>
-
-                        <!-- Chilli -->
-                        <button class="crop-select-card selectable-card bg-surface-container-lowest rounded-2xl p-4 flex flex-col items-center justify-center gap-2 aspect-square card-shadow" data-crop="Chilli">
-                            <div class="w-14 h-14 rounded-full bg-surface-container text-primary flex items-center justify-center">
-                                <span class="material-symbols-outlined text-[30px]">local_florist</span>
-                            </div>
-                            <span class="text-sm font-bold text-primary">Chilli / Pepper</span>
+                            <span class="text-sm font-bold text-primary" data-i18n="cropTomato">Tomato</span>
                         </button>
                     </div>
 
@@ -63,10 +31,10 @@
                     <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow space-y-3">
                         <label class="block text-xs uppercase tracking-wider text-on-surface-variant font-bold" data-i18n="cropStage">Current Crop Stage</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Sowing / Germination">Sowing</button>
-                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Vegetative Growth">Vegetative</button>
-                            <button class="stage-select-chip px-3 py-2 rounded-xl border-2 border-secondary bg-secondary-container text-on-secondary-container text-xs font-bold text-center" data-stage="Flowering Stage">Flowering (Active)</button>
-                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Harvesting / Mature">Harvesting</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Sowing / Germination" data-i18n="stageSowing">Sowing</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Vegetative Growth" data-i18n="stageVegetative">Vegetative</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border-2 border-secondary bg-secondary-container text-on-secondary-container text-xs font-bold text-center" data-stage="Flowering Stage" data-i18n="stageFloweringActive">Flowering (Active)</button>
+                            <button class="stage-select-chip px-3 py-2 rounded-xl border border-surface-variant text-xs font-bold text-center" data-stage="Harvesting / Mature" data-i18n="stageHarvesting">Harvesting</button>
                         </div>
                     </div>
 

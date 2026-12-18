@@ -143,6 +143,12 @@ const verifyOtp = async (req, res) => {
         if (isDbReady) {
             try {
                 user = await User.findOne({ phone: formattedPhone });
+                if (user && user.isActive === false) {
+                    return res.status(403).json({
+                        success: false,
+                        message: 'Your farmer account has been deactivated by AgriMitra Admin.'
+                    });
+                }
                 if (!user && cachedMemUser) {
                     // Restore user persisted in local store (e.g., after ephemeral DB restart)
                     user = await User.create({
@@ -307,6 +313,13 @@ const getMe = async (req, res) => {
             user = memoryUserStore.get(user.phone);
         }
 
+        if (user && user.isActive === false) {
+            return res.status(403).json({
+                success: false,
+                message: 'Your farmer account has been deactivated by AgriMitra Admin.'
+            });
+        }
+
         return res.status(200).json({
             success: true,
             user,
@@ -339,6 +352,7 @@ const updateProfile = async (req, res) => {
             crops,
             primaryCrop,
             cropStage,
+            photoUrl,
         } = req.body;
         const phone = req.user.phone;
 
@@ -360,7 +374,11 @@ const updateProfile = async (req, res) => {
                     if (crops !== undefined && Array.isArray(crops)) user.crops = crops;
                     if (primaryCrop !== undefined) user.primaryCrop = primaryCrop;
                     if (cropStage !== undefined) user.cropStage = cropStage;
+                    if (photoUrl !== undefined) user.photoUrl = photoUrl;
                     user.onboardingCompleted = true;
+                    if (!user.approvalStatus) {
+                        user.approvalStatus = 'PENDING';
+                    }
 
                     await user.save();
                     updatedUser = user;
@@ -392,7 +410,11 @@ const updateProfile = async (req, res) => {
             if (crops !== undefined && Array.isArray(crops)) mem.crops = crops;
             if (primaryCrop !== undefined) mem.primaryCrop = primaryCrop;
             if (cropStage !== undefined) mem.cropStage = cropStage;
+            if (photoUrl !== undefined) mem.photoUrl = photoUrl;
             mem.onboardingCompleted = true;
+            if (!mem.approvalStatus) {
+                mem.approvalStatus = 'PENDING';
+            }
             mem.lastLogin = new Date();
             persistMemoryUsers();
             if (!updatedUser) updatedUser = mem;

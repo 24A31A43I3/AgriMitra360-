@@ -90,7 +90,19 @@ function initAppState() {
         AppState.orders = [...window.AGRIMITRA_DATA.orders];
     }
 
-    AppState.recentScans = [...window.AGRIMITRA_DATA.recentScans];
+    const savedScans = localStorage.getItem('agrimitra_recent_scans');
+    if (savedScans) {
+        try {
+            const parsedScans = JSON.parse(savedScans);
+            AppState.recentScans = Array.isArray(parsedScans) && parsedScans.length > 0
+                ? parsedScans
+                : [...window.AGRIMITRA_DATA.recentScans];
+        } catch (e) {
+            AppState.recentScans = [...window.AGRIMITRA_DATA.recentScans];
+        }
+    } else {
+        AppState.recentScans = [...window.AGRIMITRA_DATA.recentScans];
+    }
     AppState.mandiPrices = [...window.AGRIMITRA_DATA.mandiPrices];
     AppState.buyers = [...window.AGRIMITRA_DATA.buyers];
     AppState.farmerProduce = [...window.AGRIMITRA_DATA.farmerProduce];
@@ -128,6 +140,15 @@ function saveState() {
     localStorage.setItem('agrimitra_fields', JSON.stringify(AppState.fields));
     localStorage.setItem('agrimitra_cart', JSON.stringify(AppState.cart));
     localStorage.setItem('agrimitra_orders', JSON.stringify(AppState.orders));
+    try {
+        localStorage.setItem('agrimitra_recent_scans', JSON.stringify(AppState.recentScans || []));
+    } catch (e) {
+        // Trim oldest scans if localStorage quota is exceeded
+        try {
+            const trimmed = (AppState.recentScans || []).slice(0, 12);
+            localStorage.setItem('agrimitra_recent_scans', JSON.stringify(trimmed));
+        } catch (_) {}
+    }
 }
 
 // Helper: Translate a key or return key
@@ -225,6 +246,16 @@ function updateI18nTexts() {
             } else {
                 el.textContent = translated;
             }
+        }
+    });
+
+    // Highlight active language pill on Login Portal
+    document.querySelectorAll('.auth-lang-btn').forEach(btn => {
+        const btnLang = btn.getAttribute('data-auth-lang');
+        if (btnLang === lang) {
+            btn.className = 'auth-lang-btn px-3 py-1 rounded-full text-xs font-bold bg-primary text-on-primary transition-colors';
+        } else {
+            btn.className = 'auth-lang-btn px-3 py-1 rounded-full text-xs font-bold text-on-surface-variant hover:text-primary transition-colors';
         }
     });
 
@@ -383,6 +414,13 @@ function navigateTo(viewId, pushHistory = true) {
             });
         }, 10);
         AppState.currentView = viewId;
+        const persistableViews = ['home', 'field', 'ai', 'market', 'sell', 'settings'];
+        if (persistableViews.includes(viewId)) {
+            localStorage.setItem('agrimitra_current_view', viewId);
+            if (window.location.hash !== '#' + viewId) {
+                history.replaceState(null, '', '#' + viewId);
+            }
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -390,9 +428,20 @@ function navigateTo(viewId, pushHistory = true) {
     updateNavState(viewId);
 
     // Control Header, Nav & FAB visibility based on view type
-    const isLandingOrAuth = ['landing', 'splash', 'onboarding-lang', 'onboarding-auth', 'onboarding-farm', 'onboarding-crops'].includes(viewId);
+    const isLandingOrAuth = ['landing', 'splash', 'onboarding-lang', 'onboarding-auth', 'onboarding-farm', 'onboarding-crops', 'onboarding-pending'].includes(viewId);
     const mainHeader = document.getElementById('main-header');
     const mobileNav = document.getElementById('mobile-bottom-nav');
+    const mainContent = document.getElementById('app-main-content');
+
+    if (mainContent) {
+        if (viewId === 'sell') {
+            mainContent.className = 'flex-1 w-full p-0 m-0 overflow-hidden';
+        } else if (['home', 'field', 'ai', 'market', 'settings'].includes(viewId)) {
+            mainContent.className = 'flex-1 w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-28 overflow-x-hidden';
+        } else {
+            mainContent.className = 'flex-1 w-full max-w-6xl mx-auto p-3 sm:p-6 lg:p-8 pb-24 sm:pb-28 overflow-x-hidden';
+        }
+    }
 
     if (mainHeader) {
         if (isLandingOrAuth) {
@@ -429,6 +478,9 @@ function navigateTo(viewId, pushHistory = true) {
     }
     if (viewId === 'settings' && typeof renderSettingsPage === 'function') {
         renderSettingsPage();
+    }
+    if (viewId === 'onboarding-pending' && typeof renderPendingApprovalView === 'function') {
+        renderPendingApprovalView();
     }
 
     // Update UI Translations

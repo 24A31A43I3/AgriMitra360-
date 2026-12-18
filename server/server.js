@@ -14,6 +14,7 @@ const authRoutes = require('./routes/authRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const iotRoutes = require('./routes/iotRoutes');
 const marketplaceRoutes = require('./routes/marketplaceRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const { seedMarketplaceIfEmpty } = require('./config/seedMarketplace');
 const { createMandiNegotiatorRouter } = require('../mandi nego/backend/src/app');
 const { notFoundHandler: mandiNotFoundHandler, errorHandler: mandiErrorHandler } = require('../mandi nego/backend/src/middleware/errorHandler');
@@ -38,8 +39,8 @@ connectDB();
         const ref = await ensureReferenceMandis();
         console.log(`✔ [Mandi Nego] Reference Mandis Ready — Mandis: ${ref.mandiCount}, Reference Prices: ${ref.priceRecordCount}`);
         await seedDemoData().catch(() => {});
-        startBuyerActivationWorker(2000);
-        console.log('✔ [Mandi Nego] Buyer Activation Worker started');
+        // Buyer accounts now require manual Admin approval in /admin instead of auto-activation
+        console.log('✔ [Mandi Nego] Buyer accounts configured for Admin approval');
         const mktSeed = await seedMarketplaceIfEmpty();
         console.log(`✔ [AgriMarketplace] Seeded ${mktSeed.categories} Categories, ${mktSeed.sellers} Verified Sellers, ${mktSeed.products} Products`);
     } catch (err) {
@@ -71,7 +72,12 @@ app.use(morgan('dev'));
 const publicPath = path.join(__dirname, '..');
 const landingPath = path.join(publicPath, 'landing');
 const mandiFrontendPath = path.join(publicPath, 'mandi nego', 'frontend');
+const adminPath = path.join(publicPath, 'admin');
 app.use('/mandi-negotiator', express.static(mandiFrontendPath));
+app.use('/admin', express.static(adminPath));
+app.get(['/admin', '/admin/login', '/admin/dashboard'], (req, res) => {
+    res.sendFile(path.join(adminPath, 'index.html'));
+});
 app.get(['/buyer', '/buyer/login', '/buyer/register', '/buyer/dashboard'], (req, res) => {
     res.sendFile(path.join(mandiFrontendPath, 'buyer.html'));
 });
@@ -86,12 +92,13 @@ app.get('/api/health', getHealth);
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/marketplace', marketplaceRoutes);
+app.use('/api/admin', adminRoutes);
 app.use(
     '/api/mandi-nego',
     createMandiNegotiatorRouter({
         mlServiceUrl: process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000',
         allowDemoMode: true,
-        jwtSecret: process.env.JWT_SECRET,
+        jwtSecret: process.env.JWT_SECRET || 'agrishield_360_secure_jwt_token_key_2026_farm_shield',
     })
 );
 app.use('/api/mandi-nego', mandiNotFoundHandler);

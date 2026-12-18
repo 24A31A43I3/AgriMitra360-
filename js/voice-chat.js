@@ -419,6 +419,30 @@ function processVoiceCommand(rawText) {
         }
     }
 
+    // 1B. IOT IRRIGATION MODE COMMANDS ("ai mode", "auto mode", "manual mode")
+    else if (text.includes('ai mode') || text.includes('auto mode') || text.includes('manual mode')) {
+        const field = AppState.fields[0] || {};
+        const cmd = text.includes('ai mode') ? 'AI_MODE' : text.includes('auto mode') ? 'AUTO' : 'MANUAL';
+        replyMsg = cmd === 'AI_MODE'
+            ? 'Switched irrigation to AI Smart Mode.'
+            : cmd === 'AUTO'
+            ? 'Switched irrigation to AUTO threshold mode.'
+            : 'Switched irrigation to MANUAL mode.';
+        actionCallback = () => {
+            field.autoEnabled = (cmd === 'AI_MODE' || cmd === 'AUTO');
+            saveState();
+            if (window.AgriMitraAPI && window.AgriMitraAPI.iot) {
+                window.AgriMitraAPI.iot.sendControl(cmd, {
+                    crop: field.crop,
+                    stage: field.stage,
+                    rainForecast: Boolean(field.rainForecast)
+                }).catch(() => {});
+            }
+            if (AppState.currentView === 'home') renderHomeDashboard();
+            if (AppState.currentView === 'field') renderSmartField();
+        };
+    }
+
     // =========================================================================
     // 2. MANDI NEGOTIATION & SELLING COMMANDS (e.g., "negotiate rice for 20 quintals")
     // =========================================================================

@@ -6,6 +6,7 @@
 let pumpRuntimeSeconds = 0;
 let pumpRuntimeTimer = null;
 let iotBackgroundInterval = null;
+let lastExcessWaterAlertActive = false;
 
 // Global Public IoT Bridge API (Clean developer hook for any Backend / WebSocket / Hardware)
 window.AgriMitraIoT = {
@@ -33,6 +34,9 @@ window.AgriMitraIoT = {
             saveState();
             if (AppState.currentView === 'home') renderHomeDashboard();
             if (AppState.currentView === 'field') renderSmartField();
+            if (window.AgriMitraAPI && window.AgriMitraAPI.iot) {
+                window.AgriMitraAPI.iot.updateConfig({ autoThreshold: field.autoThreshold }).catch(() => {});
+            }
             this._listeners.configChange.forEach(fn => fn({ autoThreshold: field.autoThreshold, autoEnabled: field.autoEnabled }));
         }
     },
@@ -86,18 +90,36 @@ function initIoTEngine() {
                     const dev = statusRes.device || {};
                     const tel = statusRes.telemetry || {};
                     const isOnline = statusRes.isHardwareConnected || dev.status === 'ONLINE';
+                    const isUnoLive = Boolean(statusRes.unoConnected || tel.unoConnected);
 
                     if (isOnline && tel) {
                         hardwareActive = true;
-                        if (typeof tel.soilPercent === 'number' && !isNaN(tel.soilPercent)) {
-                            f.moisture = tel.soilPercent;
-                            f.soilRaw = tel.soilRaw;
+                        f.hardwareOnline = true;
+                        f.unoConnected = isUnoLive;
+                        f.hasRealTelemetry = Boolean(statusRes.hasRealTelemetry);
+
+                        if (statusRes.automation) {
+                            if (typeof statusRes.automation.threshold === 'number') {
+                                f.autoThreshold = statusRes.automation.threshold;
+                            }
+                            if (typeof statusRes.automation.rainShield === 'boolean') {
+                                f.rainForecast = statusRes.automation.rainShield;
+                            }
                         }
-                        if (typeof tel.temperature === 'number' && !isNaN(tel.temperature) && tel.temperature > 0) {
-                            f.temp = Math.round(tel.temperature);
+                        if (statusRes.water && typeof statusRes.water.todayLiters === 'number') {
+                            f.waterUsedToday = statusRes.water.todayLiters;
                         }
-                        if (typeof tel.humidity === 'number' && !isNaN(tel.humidity) && tel.humidity > 0) {
-                            f.humidity = Math.round(tel.humidity);
+                        if (isUnoLive) {
+                            if (typeof tel.soilPercent === 'number' && !isNaN(tel.soilPercent)) {
+                                f.moisture = tel.soilPercent;
+                                f.soilRaw = tel.soilRaw;
+                            }
+                            if (typeof tel.temperature === 'number' && !isNaN(tel.temperature) && tel.temperature > 0) {
+                                f.temp = Math.round(tel.temperature);
+                            }
+                            if (typeof tel.humidity === 'number' && !isNaN(tel.humidity) && tel.humidity > 0) {
+                                f.humidity = Math.round(tel.humidity);
+                            }
                         }
 
                         const isPumpOn = tel.pump === 'ON';
@@ -105,12 +127,27 @@ function initIoTEngine() {
                             f.pumpState = isPumpOn;
                         }
                         if (tel.mode) {
-                            f.autoEnabled = (tel.mode === 'AUTO');
+                            f.autoEnabled = (tel.mode === 'AUTO' || tel.mode === 'AI');
                         }
 
                         const statusPill = document.getElementById('home-iot-status-pill');
                         if (statusPill) {
                             statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-secondary inline-block animate-pulse"></span> Smart Pump: <strong class="text-secondary">ONLINE</strong> (${tel.mode || 'AUTO'})`;
+                        }
+                    }
+                    if (statusRes && statusRes.agronomy) {
+                        if (typeof window.updateFieldAgronomyFromStatus === 'function') {
+                            window.updateFieldAgronomyFromStatus(statusRes);
+                        }
+                        const alertObj = statusRes.agronomy.excessWaterAlert;
+                        if (alertObj && alertObj.active && !lastExcessWaterAlertActive) {
+                            lastExcessWaterAlertActive = true;
+                            showToast(alertObj.message || 'Excess watering detected! Stopping pump.', 'warning');
+                            if (AppState.voiceNarrationEnabled && typeof speakText === 'function') {
+                                speakText(alertObj.message);
+                            }
+                        } else if (!alertObj || !alertObj.active) {
+                            lastExcessWaterAlertActive = false;
                         }
                     }
                 }
@@ -121,6 +158,8 @@ function initIoTEngine() {
 
         // 2. If hardware is offline, execute intelligent local auto-irrigation simulation
         if (!hardwareActive) {
+            f.hardwareOnline = false;
+            f.unoConnected = false;
             const statusPill = document.getElementById('home-iot-status-pill');
             if (statusPill && !statusPill.textContent.includes('ONLINE')) {
                 statusPill.textContent = `Smart Pump: STANDBY (Auto)`;
@@ -155,9 +194,9 @@ function initIoTEngine() {
         }
     };
 
-    // Run immediately on boot, then repeat every 1.5 seconds
+    // Run immediately on boot, then repeat every 1000ms
     syncIoTLoop();
-    iotBackgroundInterval = setInterval(syncIoTLoop, 1500);
+    iotBackgroundInterval = setInterval(syncIoTLoop, 1000);
 }
 
 // ==========================================
@@ -287,7 +326,8 @@ function syncFieldsWithUserProfile() {
     if (!p) return;
 
     const totalLand = parseFloat(p.landSize) || 5;
-    const primaryCrop = (p.crops && p.crops.length > 0) ? p.crops[0] : (p.primaryCrop || 'Rice / Paddy');
+    const rawCrop = (p.crops && p.crops.length > 0) ? p.crops[0] : (p.primaryCrop || 'Rice / Paddy');
+    const primaryCrop = String(rawCrop).toLowerCase().includes('tomato') ? 'Tomato' : 'Rice / Paddy';
     const soil = p.soilType || 'Alluvial Loam';
     const desiredStage = p.cropStage || 'Sowing Stage';
     const cropCycle = generateCropCycleForCrop(primaryCrop, desiredStage);

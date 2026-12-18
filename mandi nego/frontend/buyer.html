@@ -14,40 +14,110 @@
 </head>
 <body class="bg-[#f9faf6] text-[#1a1c19] min-h-screen">
 
-  <!-- LOGIN GATE -->
+  <!-- LOGIN & CREATE ACCOUNT GATE -->
   <div id="buyer-login-gate" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl p-8 border border-[#c0c9bf]/40 card-shadow space-y-6">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-[#4f46e5] text-white flex items-center justify-center shadow-md">
-          <span class="material-symbols-outlined icon-filled text-2xl">store</span>
+    <div class="w-full max-w-lg bg-white rounded-3xl p-7 sm:p-8 border border-[#c0c9bf]/40 card-shadow space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#012d1d] text-white flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined icon-filled text-2xl">store</span>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-xl text-[#012d1d]">Buyer Portal</h1>
+            <p class="text-xs text-[#414942]">Sign in if approved, or create a buyer account for Admin approval</p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-extrabold text-xl text-[#012d1d]">Buyer Portal</h1>
-          <p class="text-xs text-[#414942]">Login with Email, Username, or Mobile Number</p>
-        </div>
+      </div>
+
+      <!-- Auth Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#f3f4f0] border border-[#c0c9bf]/40">
+        <button type="button" id="tab-btn-buyer-login" class="py-2 rounded-xl text-xs font-bold bg-[#012d1d] text-white transition">Buyer Login</button>
+        <button type="button" id="tab-btn-buyer-register" class="py-2 rounded-xl text-xs font-bold text-[#414942] hover:text-[#012d1d] transition">Create Account</button>
       </div>
 
       <div id="login-gate-alert" class="hidden p-3.5 rounded-2xl border text-xs font-semibold"></div>
 
+      <!-- LOGIN FORM -->
       <form id="buyer-login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-[#414942] mb-1">Identifier</label>
-          <input id="loginIdentifier" type="text" required placeholder="Enter email / username / mobile number" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+          <input id="loginIdentifier" type="text" required placeholder="Enter email / username / mobile number" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
         </div>
         <div>
           <label class="block text-xs font-bold text-[#414942] mb-1">Password</label>
-          <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
+          <input id="loginPassword" type="password" required placeholder="Enter password" class="w-full px-4 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
         </div>
-        <button type="submit" id="btn-buyer-login" class="w-full py-3 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-sm font-bold transition shadow-md">
+        <button type="submit" id="btn-buyer-login" class="w-full py-3 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold transition shadow-md">
           Login to Buyer Portal
         </button>
       </form>
 
-      <div class="pt-4 border-t border-[#c0c9bf]/30 text-center space-y-2">
-        <p class="text-xs text-[#414942]">New buyer? Register via <strong>Register as Buyer</strong> in the Farmer Portal.</p>
-        <a href="/mandi-negotiator/" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#116c4a] hover:underline">
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="buyer-portal-register-form" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Business / Mill Name *</label>
+            <input id="breg-business" type="text" required placeholder="e.g. Sri Lakshmi Traders" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Category *</label>
+            <select id="breg-category" required class="w-full px-3 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold bg-white">
+              <option value="Wholesaler">Wholesaler</option>
+              <option value="Mandi Trader">Mandi Trader</option>
+              <option value="Processor">Processor</option>
+              <option value="Exporter">Exporter</option>
+              <option value="FPO">FPO</option>
+              <option value="Retail Chain">Retail Chain</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Username *</label>
+            <input id="breg-username" type="text" required minlength="3" placeholder="e.g. lakshmitraders" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Password *</label>
+            <input id="breg-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Email *</label>
+            <input id="breg-email" type="email" required placeholder="buyer@company.com" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Mobile Number *</label>
+            <input id="breg-mobile" type="tel" required placeholder="10-digit mobile" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">State *</label>
+            <input id="breg-state" type="text" required placeholder="e.g. Andhra Pradesh" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">District / City *</label>
+            <input id="breg-district" type="text" required placeholder="e.g. Kakinada" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-[#414942] mb-1">Business Address *</label>
+          <input id="breg-address" type="text" required placeholder="Full mandi / warehouse address" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Max Capacity (Qtl) *</label>
+            <input id="breg-capacity" type="number" required min="1" value="100" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#414942] mb-1">Crops You Buy *</label>
+            <input id="breg-crops" type="text" required value="Rice, Tomato" placeholder="e.g. Rice, Tomato" class="w-full px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs font-semibold" />
+          </div>
+        </div>
+        <button type="submit" id="btn-buyer-register-submit" class="w-full py-3 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold transition shadow-md">
+          Create Buyer Account (Request Admin Approval)
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-[#c0c9bf]/30 text-center">
+        <a href="/" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#116c4a] hover:underline">
           <span class="material-symbols-outlined text-sm">arrow_back</span>
-          <span>Back to Farmer Portal</span>
+          <span>Back to Landing Page</span>
         </a>
       </div>
     </div>
@@ -58,12 +128,12 @@
     <aside class="hidden lg:flex flex-col w-72 bg-white border-r border-[#c0c9bf]/40 min-h-screen sticky top-0 h-screen z-30">
       <div class="p-6 border-b border-[#c0c9bf]/30">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-[#4f46e5] text-white flex items-center justify-center shadow-md">
+          <div class="w-11 h-11 rounded-2xl bg-[#012d1d] text-white flex items-center justify-center shadow-md">
             <span class="material-symbols-outlined icon-filled text-2xl">store</span>
           </div>
           <div>
             <h1 class="font-extrabold text-lg tracking-tight text-[#012d1d] leading-tight">Buyer Portal</h1>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#4f46e5]">Active Buyer</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#116c4a]">Active Buyer</p>
           </div>
         </div>
       </div>
@@ -119,7 +189,7 @@
         </div>
         <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d] cursor-pointer">
           <span>Notification Sound</span>
-          <input id="buyer-sound-toggle" type="checkbox" checked class="rounded text-[#4f46e5]" />
+          <input id="buyer-sound-toggle" type="checkbox" checked class="rounded text-[#116c4a]" />
         </label>
         <button id="btn-buyer-logout" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#ba1a1a] text-xs font-bold transition">
           <span class="material-symbols-outlined text-sm">logout</span>
@@ -157,7 +227,7 @@
             <input id="filter-variety" type="text" placeholder="Variety (e.g., Teja)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
             <input id="filter-state" type="text" placeholder="State (e.g., Telangana)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
             <input id="filter-min-qty" type="number" min="1" placeholder="Min Qty (qtl)" class="px-3.5 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
-            <button id="btn-filter-listings" class="px-4 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Search Listings</button>
+            <button id="btn-filter-listings" class="px-4 py-2 rounded-xl bg-[#012d1d] text-white text-xs font-bold">Search Listings</button>
           </div>
           <div id="buyer-listings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
@@ -175,7 +245,7 @@
 
             <div class="lg:col-span-2 space-y-4">
               <div id="buyer-room-empty" class="bg-white rounded-3xl p-10 border border-[#c0c9bf]/40 text-center space-y-2">
-                <span class="material-symbols-outlined text-4xl text-[#4f46e5]">forum</span>
+                <span class="material-symbols-outlined text-4xl text-[#116c4a]">forum</span>
                 <h4 class="font-bold text-[#012d1d]">Select a Negotiation</h4>
                 <p class="text-xs text-[#414942]">Choose an active negotiation on the left to view your private conversation with the farmer.</p>
               </div>
@@ -193,15 +263,15 @@
                     </div>
                     <div class="text-right">
                       <span class="text-xs text-[#414942]">Farmer Ask (Your Thread)</span>
-                      <p id="room-ai-ask" class="text-2xl font-extrabold text-[#4f46e5]">₹0/qtl</p>
+                      <p id="room-ai-ask" class="text-2xl font-extrabold text-[#116c4a]">₹0/qtl</p>
                       <p id="room-your-offer" class="text-xs font-bold text-[#116c4a]">Your Latest Offer: ₹0/qtl</p>
                     </div>
                   </div>
 
                   <div id="buyer-action-bar" class="pt-3 border-t border-[#c0c9bf]/40 grid grid-cols-1 md:grid-cols-4 gap-2.5">
-                    <input id="buyer-counter-input" type="number" min="1" placeholder="Offer ₹/qtl *" class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
-                    <input id="buyer-message-input" type="text" placeholder="Message to farmer (optional)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4f46e5]" />
-                    <button id="btn-buyer-send-offer" class="px-4 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold transition">
+                    <input id="buyer-counter-input" type="number" min="1" placeholder="Offer ₹/qtl *" class="px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+                    <input id="buyer-message-input" type="text" placeholder="Message to farmer (optional)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+                    <button id="btn-buyer-send-offer" class="px-4 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold transition">
                       Send Live Offer
                     </button>
                   </div>
@@ -357,7 +427,7 @@
 
               <div class="flex items-center justify-between pt-2">
                 <label class="flex items-center gap-2 text-xs font-bold text-[#012d1d] cursor-pointer">
-                  <input id="bill-include-sig" type="checkbox" checked class="rounded text-[#4f46e5]" />
+                  <input id="bill-include-sig" type="checkbox" checked class="rounded text-[#116c4a]" />
                   <span>Include Digital Handwritten Signature</span>
                 </label>
                 <button id="btn-generate-bill-pdf" type="button" class="px-5 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition">
@@ -439,7 +509,7 @@
                 <input id="bset-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] font-semibold" />
               </div>
               <div class="sm:col-span-2 flex justify-end pt-2">
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold shadow-md transition">
                   Save Buyer Settings
                 </button>
               </div>
@@ -468,3 +538,4 @@
   <script type="module" src="/mandi-negotiator/js/buyerApp.js"></script>
 </body>
 </html>
+

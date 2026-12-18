@@ -2,6 +2,16 @@
             <!-- 7. VIEW: SMART FIELD & IOT IRRIGATION -->
             <!-- ================================================================= -->
             <section id="view-field" class="app-view space-y-5">
+                <!-- Excess Watering Alert Banner (Shown automatically when soil/volume exceeds safe limits) -->
+                <div id="field-excess-water-banner" class="hidden rounded-2xl p-4 bg-error-container border-2 border-error/40 text-on-error-container flex items-start justify-between gap-3 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[26px] text-error shrink-0 mt-0.5">warning</span>
+                        <div>
+                            <h3 id="field-excess-water-title" class="text-sm font-extrabold text-error">Excess Watering Detected!</h3>
+                            <p id="field-excess-water-msg" class="text-xs font-medium mt-0.5">--</p>
+                        </div>
+                    </div>
+                </div>
                 <!-- Field Tabs Bar & Land Allocation Header -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="field-tabs-container">
@@ -18,21 +28,47 @@
                     </div>
                 </div>
 
-                <!-- Field Header -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <div>
-                        <h2 id="field-title-text" class="text-2xl font-bold text-primary">Smart Field - Field 01</h2>
-                        <p id="field-meta-text" class="text-sm text-on-surface-variant">Rice / Paddy • 5 Acres • Sowing Stage</p>
+                <!-- 3D Smart Field Hero Header -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c3121] via-[#134a33] to-[#116c4a] text-white p-5 sm:p-6 shadow-[0_18px_40px_-14px_rgba(12,49,33,0.45)] border border-emerald-400/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur-md p-1.5 border border-white/25 shadow-[0_10px_25px_rgba(0,0,0,0.25)] shrink-0">
+                            <img src="/assets/icons/smart_field_3d.jpg" alt="3D Smart Field" class="w-full h-full object-cover rounded-xl"/>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-[10px] font-extrabold uppercase tracking-wider text-emerald-100 mb-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                                3D Smart Plot Telemetry
+                            </span>
+                            <h2 id="field-title-text" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">Smart Field - Field 01</h2>
+                            <p id="field-meta-text" class="text-xs sm:text-sm text-emerald-100/85 font-medium truncate">Rice / Paddy • 5 Acres • Sowing Stage</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button id="edit-field-btn" type="button" class="px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-primary text-xs font-bold flex items-center gap-1 transition-colors">
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="edit-field-btn" type="button" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
                             <span class="material-symbols-outlined text-[15px]">edit</span>
                             <span data-i18n="editAreaCrop">Edit Area / Crop</span>
                         </button>
-                        <button id="delete-field-btn" type="button" class="px-3 py-1.5 rounded-full bg-error-container/60 hover:bg-error-container text-error text-xs font-bold flex items-center gap-1 transition-colors">
+                        <button id="delete-field-btn" type="button" class="px-3.5 py-2 rounded-full bg-red-500/25 hover:bg-red-500/40 backdrop-blur-sm border border-red-300/30 text-red-100 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
                             <span class="material-symbols-outlined text-[15px]">delete</span>
                             <span data-i18n="deleteLabel">Delete</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- ============================================= -->
+                <!-- DUAL-FIELD SPLIT-SCREEN VIEW (Shown when >= 2 fields) -->
+                <!-- ============================================= -->
+                <div id="field-dual-split-section" class="hidden space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap px-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-secondary shadow-[0_0_10px_rgba(17,108,74,0.6)]"></span>
+                            <h3 class="text-sm sm:text-base font-extrabold text-primary tracking-tight">Split-Screen Field Comparison</h3>
+                            <span id="field-split-count-badge" class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">2 Plots Active</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-on-surface-variant">Click either field panel to inspect its full crop cycle &amp; agronomy below</span>
+                    </div>
+                    <div id="field-dual-split-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- Left = Field 1, Right = Field 2 (Injected dynamically via field.js) -->
                     </div>
                 </div>
 
@@ -187,10 +223,13 @@
                 <!-- Irrigation Controller & Explainable Automation -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Manual Pump Controller -->
-                    <div class="bg-surface-container-lowest rounded-2xl p-5 card-shadow flex flex-col justify-between border-l-4 border-secondary">
+                    <div class="bg-gradient-to-br from-white to-emerald-50/50 rounded-2xl p-5 shadow-[0_14px_34px_-12px_rgba(12,49,33,0.18)] flex flex-col justify-between border border-emerald-900/10 border-l-4 border-l-secondary">
                         <div>
                             <div class="flex justify-between items-center mb-3">
-                                <h3 class="text-lg font-bold text-primary" data-i18n="irrigation">Irrigation Controller</h3>
+                                <div class="flex items-center gap-2.5">
+                                    <img src="/assets/icons/water_pump_3d.jpg" alt="3D Pump" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-emerald-900/10"/>
+                                    <h3 class="text-lg font-bold text-primary" data-i18n="irrigation">Irrigation Controller</h3>
+                                </div>
                                 <div id="field-pump-badge" class="px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant font-bold text-xs flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-outline inline-block"></span> PUMP OFF
                                 </div>
@@ -239,8 +278,90 @@
                         </div>
 
                         <p id="field-auto-status-text" class="text-[11px] text-on-surface-variant mt-3 italic">
-                            * Explainability: Pump auto-triggers when soil moisture drops below 35% and no rain is predicted in the next 12 hours.
+                            * Explainability: Pump auto-triggers when soil moisture drops below 35% and no rain is predicted in the next 24 hours.
                         </p>
+                    </div>
+                </div>
+
+                <!-- Crop Water & Temperature Intelligence Panel (Paddy & Tomato Spec) -->
+                <div id="field-agronomy-intel-card" class="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-5 sm:p-6 card-shadow border border-surface-container-high space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[24px]">water_ec</span>
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-primary">Crop Water &amp; Temperature Intelligence</h3>
+                                <p id="field-agro-subtitle" class="text-xs text-on-surface-variant">Stage-wise ETc, ponding/drip volume, temperature stress &amp; Safe AWD rules</p>
+                            </div>
+                        </div>
+                        <span id="field-agro-lock-badge" class="px-3 py-1 rounded-full bg-surface-container text-xs font-bold text-primary w-fit">Standard Mode</span>
+                    </div>
+
+                    <!-- Variety, Establishment & AWD Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="space-y-1">
+                            <label for="field-variety-select" class="font-bold text-on-surface-variant block">Seed / Crop Variety</label>
+                            <select id="field-variety-select" class="w-full bg-surface border border-surface-container-high rounded-xl px-3 py-2 font-bold text-primary outline-none focus:border-secondary"></select>
+                        </div>
+                        <div id="field-est-wrap" class="space-y-1">
+                            <label for="field-est-select" class="font-bold text-on-surface-variant block">Establishment Method</label>
+                            <select id="field-est-select" class="w-full bg-surface border border-surface-container-high rounded-xl px-3 py-2 font-bold text-primary outline-none focus:border-secondary">
+                                <option value="Transplanted">Transplanted (DAT)</option>
+                                <option value="Direct-Seeded">Direct-Seeded (DAS)</option>
+                            </select>
+                        </div>
+                        <div id="field-awd-wrap" class="flex items-center justify-between bg-surface border border-surface-container-high rounded-xl px-3.5 py-2">
+                            <div>
+                                <span class="font-bold text-primary block">Safe AWD Mode</span>
+                                <span class="text-[10px] text-on-surface-variant">15 cm tube → 5 cm refill</span>
+                            </div>
+                            <input id="field-awd-toggle" type="checkbox" class="w-4 h-4 accent-secondary rounded cursor-pointer"/>
+                        </div>
+                    </div>
+
+                    <!-- Calculated Water & Temperature Metrics -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-surface rounded-2xl p-3.5 border border-surface-container space-y-1">
+                            <span class="text-[11px] font-bold text-on-surface-variant block">Optimal vs Live Temp</span>
+                            <span id="field-agro-temp-val" class="text-base font-extrabold text-primary block">--</span>
+                            <span id="field-agro-temp-status" class="text-[11px] font-bold text-secondary block">--</span>
+                        </div>
+                        <div class="bg-surface rounded-2xl p-3.5 border border-surface-container space-y-1">
+                            <span class="text-[11px] font-bold text-on-surface-variant block">Stage Water Depth</span>
+                            <span id="field-agro-depth-val" class="text-base font-extrabold text-primary block">-- mm</span>
+                            <span id="field-agro-method-val" class="text-[11px] text-on-surface-variant block truncate">--</span>
+                        </div>
+                        <div class="bg-surface rounded-2xl p-3.5 border border-surface-container space-y-1">
+                            <span class="text-[11px] font-bold text-on-surface-variant block">Calculated Volume</span>
+                            <span id="field-agro-liters-val" class="text-base font-extrabold text-primary block">-- L</span>
+                            <span id="field-agro-m3-val" class="text-[11px] text-on-surface-variant block">-- m³ • Safe Max: --%</span>
+                        </div>
+                        <div class="bg-surface rounded-2xl p-3.5 border border-surface-container space-y-1">
+                            <span class="text-[11px] font-bold text-on-surface-variant block">Est. Pump Runtime</span>
+                            <span id="field-agro-runtime-val" class="text-base font-extrabold text-primary block">-- min</span>
+                            <span id="field-agro-eto-val" class="text-[11px] text-on-surface-variant block">ETo: -- • Kc: --</span>
+                        </div>
+                    </div>
+
+                    <!-- Advisories & Pre-Planting / Depth Water Calculator -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-secondary-container/25 border border-secondary/30 rounded-2xl p-3.5 space-y-1.5">
+                            <span class="font-bold text-secondary uppercase tracking-wider text-[10px] block">Agronomy &amp; Temperature Guidance</span>
+                            <p id="field-agro-guidance-text" class="text-primary leading-relaxed font-medium">--</p>
+                            <p id="field-agro-temp-advisory" class="text-on-surface-variant leading-relaxed">--</p>
+                        </div>
+                        <div class="bg-surface border border-surface-container-high rounded-2xl p-3.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-primary">Water Volume Calculator (1 mm / m² = 1 L)</span>
+                                <span id="field-calc-area-label" class="text-[11px] font-bold text-secondary">-- m²</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input id="field-calc-depth-mm" type="number" min="1" max="150" value="25" class="w-24 bg-surface-container-lowest border border-surface-container-high rounded-xl px-2.5 py-1.5 font-bold text-primary outline-none"/>
+                                <span class="text-on-surface-variant font-semibold">mm depth →</span>
+                                <span id="field-calc-result-text" class="font-extrabold text-primary">-- L (-- m³ • -- min)</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>

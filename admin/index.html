@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriMitra 360° — Admin Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f7f6f0; color: #191d1a; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- ADMIN LOGIN VIEW -->
+    <div id="admin-login-view" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl p-7 shadow-xl border border-[#dfe6dc] space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-[#103d2a] text-white mx-auto flex items-center justify-center shadow-md">
+                    <span class="material-symbols-outlined text-[30px] text-[#86d7ad]">admin_panel_settings</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-[#103d2a]">AgriMitra Admin Portal</h1>
+                <p class="text-xs text-[#546358]">Manage Farmers, Buyer Approvals, Marketplace Orders &amp; Mandi Deals</p>
+            </div>
+
+            <form id="admin-login-form" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-[#546358] block">Admin Username</label>
+                    <input id="admin-username" type="text" required value="" placeholder="Enter admin username" class="w-full px-4 py-3 rounded-xl bg-[#f7f6f0] border border-[#c0c9bf] focus:border-[#10a36a] outline-none text-sm font-bold text-[#103d2a]" />
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-[#546358] block">Password</label>
+                    <input id="admin-password" type="password" required value="" placeholder="Enter password" class="w-full px-4 py-3 rounded-xl bg-[#f7f6f0] border border-[#c0c9bf] focus:border-[#10a36a] outline-none text-sm font-bold text-[#103d2a]" />
+                </div>
+                <p id="admin-login-error" class="hidden text-xs font-bold text-[#ba1a1a]"></p>
+                <button type="submit" class="w-full py-3.5 rounded-full bg-[#103d2a] hover:bg-[#17553a] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">login</span>
+                    <span>Sign In to Admin Portal</span>
+                </button>
+            </form>
+
+            <div class="text-center pt-1">
+                <a href="/" class="text-xs font-bold text-[#546358] hover:text-[#103d2a]">← Back to AgriMitra Landing Page</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD VIEW -->
+    <div id="admin-dashboard-view" class="hidden min-h-screen flex flex-col">
+        <!-- Top Bar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#dfe6dc] px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#103d2a] text-white flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[22px] text-[#86d7ad]">admin_panel_settings</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-[#103d2a] leading-tight">AgriMitra 360° Admin</h1>
+                    <p id="admin-sync-label" class="text-[11px] text-[#546358]">Live MongoDB Sync • Auto-refresh 10s</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="admin-refresh-btn" type="button" class="px-3.5 py-2 rounded-full bg-[#dcf4e6] text-[#0b6b43] text-xs font-bold flex items-center gap-1.5 hover:opacity-90">
+                    <span class="material-symbols-outlined text-[16px]">refresh</span>
+                    <span class="hidden sm:inline">Refresh</span>
+                </button>
+                <a href="/" class="px-3.5 py-2 rounded-full bg-[#f7f6f0] border border-[#dfe6dc] text-[#103d2a] text-xs font-bold hidden sm:inline-flex items-center gap-1">
+                    Landing
+                </a>
+                <button id="admin-logout-btn" type="button" class="px-3.5 py-2 rounded-full bg-[#ffdad6] text-[#ba1a1a] text-xs font-bold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">logout</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 w-full max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+            <!-- KPI Summary Row -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#546358] block">Total Farmers</span>
+                    <span id="stat-farmers" class="text-2xl font-extrabold text-[#103d2a] mt-1 block">0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#546358] block">Total Buyers</span>
+                    <span id="stat-buyers" class="text-2xl font-extrabold text-[#103d2a] mt-1 block">0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#b86e00] block">Pending Approvals</span>
+                    <span id="stat-pending" class="text-2xl font-extrabold text-[#b86e00] mt-1 block">0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#546358] block">Total Orders</span>
+                    <span id="stat-orders" class="text-2xl font-extrabold text-[#103d2a] mt-1 block">0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#10a36a] block">Order Revenue</span>
+                    <span id="stat-revenue" class="text-2xl font-extrabold text-[#10a36a] mt-1 block">₹0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-[#dfe6dc] shadow-xs">
+                    <span class="text-[11px] font-bold text-[#546358] block">Mandi Deals</span>
+                    <span id="stat-deals" class="text-2xl font-extrabold text-[#103d2a] mt-1 block">0</span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button data-tab="overview" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-[#103d2a] text-white whitespace-nowrap">Overview</button>
+                <button data-tab="farmers" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">Farmers Data</button>
+                <button data-tab="approvals" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">Approval Requests</button>
+                <button data-tab="buyers" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">All Buyers</button>
+                <button data-tab="orders" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">Marketplace Orders</button>
+                <button data-tab="products" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">Products &amp; Inventory</button>
+                <button data-tab="deals" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#dfe6dc] text-[#546358] whitespace-nowrap">Mandi Deals</button>
+            </div>
+
+            <!-- TAB: OVERVIEW -->
+            <section id="tab-overview" class="admin-tab-panel space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-[#103d2a]">Pending Buyer Approval Requests</h2>
+                            <button type="button" onclick="switchAdminTab('approvals')" class="text-xs font-bold text-[#10a36a] hover:underline">View All</button>
+                        </div>
+                        <div id="overview-pending-list" class="space-y-2.5 text-xs"></div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-extrabold text-[#103d2a]">Latest Farmer Orders</h2>
+                            <button type="button" onclick="switchAdminTab('orders')" class="text-xs font-bold text-[#10a36a] hover:underline">View All</button>
+                        </div>
+                        <div id="overview-orders-list" class="space-y-2.5 text-xs"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: FARMERS -->
+            <section id="tab-farmers" class="admin-tab-panel hidden bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-base font-extrabold text-[#103d2a]">Registered Farmers Directory</h2>
+                    <input id="farmer-search-input" type="text" placeholder="Search farmer by name, phone, location or crop..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] text-xs font-semibold outline-none focus:border-[#10a36a]" />
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                            <tr>
+                                <th class="py-2.5 pr-3">Farmer Name</th>
+                                <th class="py-2.5 px-3">Mobile</th>
+                                <th class="py-2.5 px-3">Location &amp; Pincode</th>
+                                <th class="py-2.5 px-3">Land &amp; Soil</th>
+                                <th class="py-2.5 px-3">Crops &amp; Stage</th>
+                                <th class="py-2.5 px-3">Status</th>
+                                <th class="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="farmers-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: FARMER & BUYER APPROVAL REQUESTS -->
+            <section id="tab-approvals" class="admin-tab-panel hidden space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                    <h2 class="text-base font-extrabold text-[#103d2a]">Farmer Approval Requests</h2>
+                    <div id="farmer-approvals-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                    <h2 class="text-base font-extrabold text-[#103d2a]">Buyer Approval Requests</h2>
+                    <div id="approvals-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- TAB: ALL BUYERS -->
+            <section id="tab-buyers" class="admin-tab-panel hidden bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h2 class="text-base font-extrabold text-[#103d2a]">All Registered Buyers</h2>
+                    <input id="buyer-search-input" type="text" placeholder="Search buyer by name, code, mobile or state..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] text-xs font-semibold outline-none focus:border-[#10a36a]" />
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                            <tr>
+                                <th class="py-2.5 pr-3">Business &amp; Code</th>
+                                <th class="py-2.5 px-3">Category</th>
+                                <th class="py-2.5 px-3">Contact</th>
+                                <th class="py-2.5 px-3">Location</th>
+                                <th class="py-2.5 px-3">Verification</th>
+                                <th class="py-2.5 px-3">Account</th>
+                                <th class="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="buyers-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: ORDERS -->
+            <section id="tab-orders" class="admin-tab-panel hidden bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#103d2a]">Marketplace Orders (Live Sync)</h2>
+                        <p class="text-xs text-[#546358]">Manage customer orders, payment status, shipping fulfillment &amp; invoices.</p>
+                    </div>
+                    <input id="order-search-input" type="text" placeholder="Search order #, farmer name, mobile or item..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] text-xs font-semibold outline-none focus:border-[#10a36a]" />
+                </div>
+                <div id="order-status-filters" class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" data-order-filter="all" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#103d2a] text-white">All</button>
+                    <button type="button" data-order-filter="Order Placed" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Order Placed</button>
+                    <button type="button" data-order-filter="Confirmed" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Confirmed</button>
+                    <button type="button" data-order-filter="Packed" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Packed</button>
+                    <button type="button" data-order-filter="Shipped" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Shipped</button>
+                    <button type="button" data-order-filter="Delivered" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Delivered</button>
+                    <button type="button" data-order-filter="Cancelled" class="order-filter-pill px-3 py-1 rounded-full text-xs font-bold bg-[#f7f6f0] text-[#546358] border border-[#dfe6dc]">Cancelled</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                            <tr>
+                                <th class="py-2.5 pr-3">Order # &amp; Date</th>
+                                <th class="py-2.5 px-3">Farmer / Customer</th>
+                                <th class="py-2.5 px-3">Items</th>
+                                <th class="py-2.5 px-3">Total &amp; Payment</th>
+                                <th class="py-2.5 px-3">Order Status</th>
+                                <th class="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: PRODUCTS & INVENTORY -->
+            <section id="tab-products" class="admin-tab-panel hidden bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#103d2a]">E-Commerce Products &amp; Inventory</h2>
+                        <p class="text-xs text-[#546358]">Add products, adjust prices and stock levels live on AgriMarketplace.</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input id="product-search-input" type="text" placeholder="Search product, SKU, brand or category..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] text-xs font-semibold outline-none focus:border-[#10a36a]" />
+                        <button id="admin-add-product-btn" type="button" class="px-4 py-2 rounded-full bg-[#103d2a] text-white text-xs font-bold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">add</span>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                            <tr>
+                                <th class="py-2.5 pr-3">Product &amp; SKU</th>
+                                <th class="py-2.5 px-3">Category &amp; Brand</th>
+                                <th class="py-2.5 px-3">Price (₹)</th>
+                                <th class="py-2.5 px-3">Stock</th>
+                                <th class="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB: MANDI DEALS & OPEN CROP LISTINGS -->
+            <section id="tab-deals" class="admin-tab-panel hidden space-y-5">
+                <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#103d2a]">Open Crop Listings (Farmers Ready to Sell)</h2>
+                        <p class="text-xs text-[#546358]">Shows which farmer listed a crop for sale, pricing, mandi, and which buyers have joined or quoted to buy it.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                                <tr>
+                                    <th class="py-2.5 pr-3">Farmer Details</th>
+                                    <th class="py-2.5 px-3">Crop, Variety &amp; Qty</th>
+                                    <th class="py-2.5 px-3">Expected / Min Price</th>
+                                    <th class="py-2.5 px-3">Mandi &amp; Location</th>
+                                    <th class="py-2.5 pl-3">Interested / Participating Buyers</th>
+                                </tr>
+                            </thead>
+                            <tbody id="open-crops-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-5 border border-[#dfe6dc] space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#103d2a]">Mandi Deals &amp; Settlements (Farmer ↔ Buyer)</h2>
+                        <p class="text-xs text-[#546358]">Full deal breakdown with farmer contact, buyer details, crop quantity, final agreed price, and status.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="border-b border-[#dfe6dc] text-[#546358]">
+                                <tr>
+                                    <th class="py-2.5 pr-3">Deal Code</th>
+                                    <th class="py-2.5 px-3">Farmer Details</th>
+                                    <th class="py-2.5 px-3">Buyer Details</th>
+                                    <th class="py-2.5 px-3">Crop, Qty &amp; Mandi</th>
+                                    <th class="py-2.5 px-3">Agreed Price &amp; Revenue</th>
+                                    <th class="py-2.5 pl-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deals-table-body" class="divide-y divide-[#eef2ec]"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- FARMER FULL PROFILE MODAL -->
+    <div id="admin-farmer-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl border border-[#dfe6dc]">
+            <div class="flex items-center justify-between border-b border-[#eef2ec] pb-3">
+                <h3 class="text-lg font-extrabold text-[#103d2a]">Farmer Full Profile</h3>
+                <button type="button" onclick="closeFarmerModal()" class="w-8 h-8 rounded-full bg-[#f7f6f0] flex items-center justify-center text-[#546358]">✕</button>
+            </div>
+            <div id="modal-farmer-body" class="space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- ORDER DETAIL & FULFILLMENT MODAL -->
+    <div id="admin-order-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl border border-[#dfe6dc]">
+            <div class="flex items-center justify-between border-b border-[#eef2ec] pb-3">
+                <div>
+                    <h3 id="modal-order-title" class="text-lg font-extrabold text-[#103d2a]">Order Details</h3>
+                    <p id="modal-order-date" class="text-xs text-[#546358]">--</p>
+                </div>
+                <button type="button" onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-[#f7f6f0] flex items-center justify-center text-[#546358]">✕</button>
+            </div>
+            <div id="modal-order-body" class="space-y-4 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- ADD PRODUCT MODAL -->
+    <div id="admin-product-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl border border-[#dfe6dc]">
+            <div class="flex items-center justify-between border-b border-[#eef2ec] pb-3">
+                <h3 class="text-lg font-extrabold text-[#103d2a]">Add Marketplace Product</h3>
+                <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-[#f7f6f0] flex items-center justify-center text-[#546358]">✕</button>
+            </div>
+            <form id="admin-product-form" class="space-y-3 text-xs">
+                <input id="prod-name" type="text" required placeholder="Product Name *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="prod-category" required class="px-3 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold">
+                        <option value="Seeds & Saplings">Seeds &amp; Saplings</option>
+                        <option value="Fertilizers & Nutrients">Fertilizers &amp; Nutrients</option>
+                        <option value="Pesticides & Crop Protection">Pesticides &amp; Crop Protection</option>
+                        <option value="Agricultural Equipment">Agricultural Equipment</option>
+                        <option value="Irrigation Products">Irrigation Products</option>
+                        <option value="Organic Farming Products">Organic Farming Products</option>
+                        <option value="Farm Technology & IoT Devices">Farm Technology &amp; IoT Devices</option>
+                    </select>
+                    <input id="prod-brand" type="text" placeholder="Brand (e.g. IFFCO)" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <input id="prod-price" type="number" required min="1" placeholder="Price ₹ *" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                    <input id="prod-mrp" type="number" min="0" placeholder="MRP ₹" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                    <input id="prod-stock" type="number" required min="0" value="50" placeholder="Stock *" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="prod-size" type="text" placeholder="Package Size (e.g. 1 Kg)" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                    <input id="prod-image" type="url" placeholder="Image URL (optional)" class="px-3.5 py-2.5 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc] font-bold" />
+                </div>
+                <textarea id="prod-desc" rows="2" placeholder="Product description..." class="w-full px-3.5 py-2 rounded-xl bg-[#f7f6f0] border border-[#dfe6dc]"></textarea>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-full bg-[#f7f6f0] font-bold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-[#103d2a] text-white font-bold">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/admin/admin.js"></script>
+</body>
+</html>

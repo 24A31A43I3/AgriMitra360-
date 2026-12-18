@@ -12,12 +12,22 @@ const AGRIMITRA_DATA = {
             chooseLangSub: "Select the language you prefer for your AgriMitra experience.",
             enterMobile: "Farmer Login",
             enterMobileSub: "Enter your 10-digit mobile number to proceed.",
+            mobileNumberLabel: "Mobile Number",
             phonePlaceholder: "Enter 10-digit mobile number",
             getOtp: "GET OTP CODE",
+            backToLanding: "← Back to Landing Page",
             verifyNumber: "Verify OTP",
             otpSentTo: "OTP sent to",
+            didntReceiveSms: "Didn't receive the SMS? (India DLT / Trial)",
             resendOtp: "Resend OTP",
+            callMeWithOtp: "Call Me with OTP",
             verify: "VERIFY & PROCEED",
+            cropRicePaddy: "Rice / Paddy",
+            cropTomato: "Tomato",
+            stageSowing: "Sowing",
+            stageVegetative: "Vegetative",
+            stageFloweringActive: "Flowering (Active)",
+            stageHarvesting: "Harvesting",
             tellAboutFarm: "Tell us about your farm",
             tellAboutFarmSub: "Customize your field recommendations and sensor thresholds.",
             farmerName: "Farmer Full Name",
@@ -358,12 +368,22 @@ const AGRIMITRA_DATA = {
             chooseLangSub: "మీ అగ్రిమిత్ర అనుభవం కోసం మీకు నచ్చిన భాషను ఎంచుకోండి.",
             enterMobile: "రైతు లాగిన్",
             enterMobileSub: "కొనసాగడానికి మీ 10 అంకెల మొబైల్ నంబర్‌ను నమోదు చేయండి.",
+            mobileNumberLabel: "మొబైల్ నంబర్",
             phonePlaceholder: "10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",
             getOtp: "OTP కోడ్ పొందండి",
+            backToLanding: "← హోమ్ పేజీకి తిరిగి వెళ్ళండి",
             verifyNumber: "OTP ధృవీకరించండి",
             otpSentTo: "OTP పంపబడింది",
+            didntReceiveSms: "SMS రాలేదా? (ఇండియా DLT / ట్రయల్)",
             resendOtp: "OTP మళ్లీ పంపండి",
+            callMeWithOtp: "కాల్ ద్వారా OTP పొందండి",
             verify: "ధృవీకరించి కొనసాగండి",
+            cropRicePaddy: "వరి / ధాన్యం",
+            cropTomato: "టొమాటో",
+            stageSowing: "విత్తడం",
+            stageVegetative: "పెరుగుదల దశ",
+            stageFloweringActive: "పూత దశ (సక్రియం)",
+            stageHarvesting: "కోత దశ",
             tellAboutFarm: "మీ పొలం వివరాలు నమోదు చేయండి",
             tellAboutFarmSub: "మీ పంట సూచనలు మరియు సెన్సార్ పరిమితులను సర్దుబాటు చేయడానికి ఉపయోగపడుతుంది.",
             farmerName: "రైతు పూర్తి పేరు",
@@ -704,12 +724,22 @@ const AGRIMITRA_DATA = {
             chooseLangSub: "अपने एग्रीमित्र अनुभव के लिए अपनी पसंदीदा भाषा चुनें।",
             enterMobile: "किसान लॉगिन",
             enterMobileSub: "आगे बढ़ने के लिए अपना 10 अंकों का मोबाइल नंबर दर्ज करें।",
+            mobileNumberLabel: "मोबाइल नंबर",
             phonePlaceholder: "10 अंकों का मोबाइल नंबर दर्ज करें",
             getOtp: "ओटीपी कोड प्राप्त करें",
+            backToLanding: "← मुख्य पृष्ठ पर वापस जाएं",
             verifyNumber: "ओटीपी सत्यापित करें",
             otpSentTo: "ओटीपी भेजा गया",
+            didntReceiveSms: "SMS नहीं मिला? (इंडिया DLT / ट्रायल)",
             resendOtp: "ओटीपी पुनः भेजें",
+            callMeWithOtp: "कॉल से ओटीपी प्राप्त करें",
             verify: "सत्यापित करें और आगे बढ़ें",
+            cropRicePaddy: "धान / चावल",
+            cropTomato: "टमाटर",
+            stageSowing: "बुवाई",
+            stageVegetative: "वानस्पतिक वृद्धि",
+            stageFloweringActive: "फूल आना (सक्रिय)",
+            stageHarvesting: "कटाई",
             tellAboutFarm: "हमें अपने खेत के बारे में बताएं",
             tellAboutFarmSub: "फसल अनुशंसाओं और सेंसर सीमाओं को अनुकूलित करने के लिए उपयोग किया जाएगा।",
             farmerName: "किसान का पूरा नाम",
@@ -1378,29 +1408,47 @@ const AGRIMITRA_DATA = {
     recentScans: [
         {
             id: "scan-1",
+            diseaseId: "cotton-leaf-blight",
             crop: "Cotton",
             condition: "Leaf Blight Detected",
+            diseaseName: "Cotton Alternaria Leaf Blight",
+            severity: "Moderate",
             confidence: "91%",
             status: "Action Required",
             date: "Today, 10:30 AM",
+            symptoms: "Circular brown necrotic spots with concentric rings on older leaves, yellowing margins, and premature leaf drop.",
+            naturalRemedy: "Spray Neem Oil (10,000 ppm) @ 3 ml/L + Trichoderma viride @ 5 g/L at 10-day intervals; remove severely infected lower leaves.",
+            chemicalRemedy: "Spray Mancozeb 75% WP @ 2.5 g/L or Copper Oxychloride 50% WP @ 3 g/L of water, covering both sides of foliage.",
             image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAp1H6UNrmQS3ser6qn7WrOsWRL6kU4bo09TiSBAQ86m2urLoLJw9JdazlsdDVRH1ftDUImupj7_RNckNOjOmMOIIZwHKz3ozmiCERgkIdB30PRa2B7PXkl6ouuirqFbySjwSPZ_UR8az5-qp8F-9ONkT66tIoaOJfe55tiyK0mQeK1fQrBYDhuWAijtguR3B26K0R6rFkYHztZWBpJUssoWk9SQCWV4ls8sUbWJ6JaigIQf9g-SB8"
         },
         {
             id: "scan-2",
+            diseaseId: "wheat-healthy",
             crop: "Wheat",
             condition: "Healthy Growth",
+            diseaseName: "Healthy Foliage (No Disease Detected)",
+            severity: "None (Healthy)",
             confidence: "98%",
             status: "Optimal",
             date: "Yesterday, 4:15 PM",
+            symptoms: "Vibrant green leaves with uniform chlorophyll distribution and zero fungal pustules or chlorotic streaks.",
+            naturalRemedy: "Maintain preventive Trichoderma viride soil drenching and morning irrigation to keep foliage dry.",
+            chemicalRemedy: "No chemical fungicide required. Continue balanced NPK + Zinc schedule as per growth stage.",
             image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAsUIvwHigQRnqFVO4aT9RLnXUAPGKXIDlMTNPi3beEgG_pcRu_AVi7KC6TkO10m3f0TRU5o8Q_8yHpt6kmsJAjuEGRJyMP3n4K8Vvti4dD0IDhL3JAG9gaKeWJwAgZI2ybboxVq3B_jlFDAqaN9R5ZmEBCorEhGFFc8Fans-F2ekWwbARWxXDb5gVAQd2OX0LTGPKCMQUubzUsW1NeCz4XIEJ1K5cx3HXp22VMBfnpTWpaiKN5rKM"
         },
         {
             id: "scan-3",
+            diseaseId: "rice-zinc-deficiency",
             crop: "Paddy",
             condition: "Minor Zinc Deficiency",
+            diseaseName: "Paddy Khaira (Zinc Deficiency)",
+            severity: "Mild",
             confidence: "84%",
             status: "Treated",
             date: "3 days ago",
+            symptoms: "Rusty-brown discoloration and dusty patches on middle leaves 2–3 weeks after transplanting, stunted tillering.",
+            naturalRemedy: "Apply well-rotted FYM/vermicompost enriched with Zinc-solubilizing biofertilizer and drain excess stagnant water for 2 days.",
+            chemicalRemedy: "Foliar spray of Zinc Sulphate (ZnSO4) @ 5 g/L + 2.5 g/L slaked lime (or Chelated Zinc EDTA @ 1 g/L) twice at 10-day intervals.",
             image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAIgBN9DfZWpBqOXQgki3jGseIIke44cQZk2VjIUoras4ZcIWE1DvQuXcHOp0PZ4wJIiNDXKyFD7KX2Ka0MWGMkB17qjkNFsZ26jfTKnRZban-zuUgJwJvuFC6xs62rUPF9aOe2jLSoaeFvrAcLVivoUD3iFKtcSRngvNKpIj_R3F9Z36WQXR6E0oVqOQwb6R8gBrJcA0Lwltr11OCDOVz6vJW_vbkkgS0QYGGxi-jVdyAXv3ScETc"
         }
     ],
@@ -1425,7 +1473,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "Govt Subsidized",
             badgeColor: "bg-secondary text-on-secondary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-2",
@@ -1445,7 +1493,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "100% Water Soluble",
             badgeColor: "bg-primary text-on-primary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-3",
@@ -1465,7 +1513,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "Govt Certified",
             badgeColor: "bg-secondary text-on-secondary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-4",
@@ -1485,7 +1533,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "Fast Absorption",
             badgeColor: "bg-primary-container text-on-primary-container",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-5",
@@ -1505,7 +1553,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "100% Organic",
             badgeColor: "bg-secondary text-on-secondary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-6",
@@ -1525,7 +1573,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "Natural Defense",
             badgeColor: "bg-tertiary-container text-on-tertiary-container",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-7",
@@ -1545,7 +1593,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "Certified Hybrid",
             badgeColor: "bg-secondary text-on-secondary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         },
         {
             id: "prod-8",
@@ -1565,7 +1613,7 @@ const AGRIMITRA_DATA = {
             inStock: true,
             badge: "1 Yr Warranty",
             badgeColor: "bg-primary text-on-primary",
-            image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDoL-uiU-X-bUBb85_vRcwm5u6QjVh_vjUVhwLl76X4VEDBFOsEPrPPDvtEmTXrX7_TlIT5vqytJiKWCvMX83yPaBykRfVYER32PxzysM_GgGnU9cYwThQGqHLg_AOuPA4bGtcBS4uLhZKEad9nsMF9zsEWT07h1ZIEYU5MEHLpXPanT_9qNGvgrn5UV3t0wvmPQRmeGWG_kzAayfGFJUqgieaEv41gzLHqFS3OlzfMuncaig0sYFw"
+            image: "/assets/products/seeds_pack.jpg"
         }
     ],
 
@@ -1710,3 +1758,4 @@ const AGRIMITRA_DATA = {
 
 // Export to window
 window.AGRIMITRA_DATA = AGRIMITRA_DATA;
+

@@ -155,9 +155,17 @@ exports.getProducts = async (req, res) => {
             if (maxPrice !== '' && Number.isFinite(Number(maxPrice))) filter.price.$lte = Number(maxPrice);
         }
 
-        const cleanQ = String(q || '').trim();
+        const cleanQ = String(q || req.query.search || '').trim();
         if (cleanQ) {
-            const safeRegex = new RegExp(cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            const escapedFull = cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const tokens = cleanQ
+                .split(/[\s,&+/|()-]+/)
+                .map(t => t.trim())
+                .filter(t => t.length >= 2);
+            const pattern = tokens.length > 1
+                ? `${escapedFull}|${tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}`
+                : escapedFull;
+            const safeRegex = new RegExp(pattern, 'i');
             const searchOr = [
                 { name: safeRegex },
                 { brand: safeRegex },
@@ -165,6 +173,7 @@ exports.getProducts = async (req, res) => {
                 { productType: safeRegex },
                 { suitableCrops: safeRegex },
                 { description: safeRegex },
+                { badge: safeRegex },
             ];
             if (filter.$or) {
                 filter.$and = [{ $or: filter.$or }, { $or: searchOr }];

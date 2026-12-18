@@ -48,7 +48,7 @@ function showBuyerAlert(message, type = 'info') {
   const styles = {
     error: 'bg-red-50 border-red-200 text-[#ba1a1a]',
     success: 'bg-emerald-50 border-emerald-200 text-[#012d1d]',
-    info: 'bg-indigo-50 border-indigo-200 text-indigo-950',
+    info: 'bg-emerald-50 border-emerald-200 text-emerald-950',
   };
   el.className = `mx-4 lg:mx-8 mt-4 p-4 rounded-2xl border text-sm flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
   el.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold text-xs px-2 py-1">✕</button>`;
@@ -97,6 +97,26 @@ function switchBuyerView(view) {
 
 async function initBuyerPortal() {
   document.getElementById('buyer-login-form')?.addEventListener('submit', handleBuyerLogin);
+  document.getElementById('buyer-portal-register-form')?.addEventListener('submit', handleBuyerPortalRegister);
+
+  const tabLogin = document.getElementById('tab-btn-buyer-login');
+  const tabReg = document.getElementById('tab-btn-buyer-register');
+  const loginFormEl = document.getElementById('buyer-login-form');
+  const regFormEl = document.getElementById('buyer-portal-register-form');
+  if (tabLogin && tabReg && loginFormEl && regFormEl) {
+    tabLogin.addEventListener('click', () => {
+      loginFormEl.classList.remove('hidden');
+      regFormEl.classList.add('hidden');
+      tabLogin.className = 'py-2 rounded-xl text-xs font-bold bg-[#012d1d] text-white transition';
+      tabReg.className = 'py-2 rounded-xl text-xs font-bold text-[#414942] hover:text-[#012d1d] transition';
+    });
+    tabReg.addEventListener('click', () => {
+      regFormEl.classList.remove('hidden');
+      loginFormEl.classList.add('hidden');
+      tabReg.className = 'py-2 rounded-xl text-xs font-bold bg-[#012d1d] text-white transition';
+      tabLogin.className = 'py-2 rounded-xl text-xs font-bold text-[#414942] hover:text-[#012d1d] transition';
+    });
+  }
   document.getElementById('btn-buyer-logout')?.addEventListener('click', handleLogout);
   document.getElementById('btn-enable-buyer-push')?.addEventListener('click', requestPushPermission);
   document.getElementById('buyer-sound-toggle')?.addEventListener('change', (e) => {
@@ -144,6 +164,54 @@ async function initBuyerPortal() {
     } catch {
       handleLogout();
     }
+  }
+}
+
+async function handleBuyerPortalRegister(e) {
+  e.preventDefault();
+  const alertEl = document.getElementById('login-gate-alert');
+  alertEl?.classList.add('hidden');
+
+  const btn = document.getElementById('btn-buyer-register-submit');
+  if (btn) btn.disabled = true;
+
+  const cropsRaw = document.getElementById('breg-crops').value;
+  const requiredCrops = cropsRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+  try {
+    const payload = {
+      businessName: document.getElementById('breg-business').value.trim(),
+      category: document.getElementById('breg-category').value,
+      username: document.getElementById('breg-username').value.trim().toLowerCase(),
+      password: document.getElementById('breg-password').value,
+      email: document.getElementById('breg-email').value.trim().toLowerCase(),
+      mobile: document.getElementById('breg-mobile').value.trim(),
+      state: document.getElementById('breg-state').value.trim(),
+      district: document.getElementById('breg-district').value.trim(),
+      location: `${document.getElementById('breg-district').value.trim()}, ${document.getElementById('breg-state').value.trim()}`,
+      businessAddress: document.getElementById('breg-address').value.trim(),
+      maxPurchasingCapacityQtl: Number(document.getElementById('breg-capacity').value) || 100,
+      requiredCrops: requiredCrops.length ? requiredCrops : ['Rice', 'Tomato']
+    };
+
+    const res = await negotiatorApi.registerBuyer(payload);
+    if (res && res.success) {
+      e.target.reset();
+      if (alertEl) {
+        alertEl.textContent = 'Account created! Your registration is waiting for Admin approval. Once approved in Admin Portal, you can log in here.';
+        alertEl.className = 'p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs font-semibold';
+        alertEl.classList.remove('hidden');
+      }
+      document.getElementById('tab-btn-buyer-login')?.click();
+    }
+  } catch (err) {
+    if (alertEl) {
+      alertEl.textContent = err.message || 'Registration failed.';
+      alertEl.className = 'p-3.5 rounded-2xl border border-red-200 bg-red-50 text-red-900 text-xs font-semibold';
+      alertEl.classList.remove('hidden');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -276,13 +344,28 @@ async function loadAvailableListings() {
     }
 
     grid.innerHTML = crops
-      .map(
-        (c) => `
+      .map((c) => {
+        const listedAt = c.createdAt
+          ? new Date(c.createdAt).toLocaleString([], {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : 'Recently';
+        return `
         <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#012d1d] text-[10px] font-bold">${escapeHtml(c.grade)}</span>
-              <h3 class="text-lg font-extrabold text-[#012d1d] mt-1">${escapeHtml(c.cropName)} (${escapeHtml(c.variety)})</h3>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#012d1d] text-[10px] font-bold">${escapeHtml(c.grade)}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f3f4f0] text-[#414942] text-[10px] font-bold border border-[#c0c9bf]/50">
+                  <span class="material-symbols-outlined text-[12px]">schedule</span>
+                  Listed: ${escapeHtml(listedAt)}
+                </span>
+              </div>
+              <h3 class="text-lg font-extrabold text-[#012d1d] mt-1.5">${escapeHtml(c.cropName)} (${escapeHtml(c.variety)})</h3>
               <p class="text-xs text-[#414942]">${c.quantityQtl} qtl • ${escapeHtml(c.district)}, ${escapeHtml(c.state)} (${escapeHtml(c.preferredMandi || 'Flexible Mandi')})</p>
             </div>
             <div class="text-right">
@@ -294,6 +377,7 @@ async function loadAvailableListings() {
           <div class="text-xs text-[#414942]">
             Perishability: <strong>${escapeHtml(c.perishability || 'Medium')}</strong>
             ${c.moisturePct !== undefined ? ` • Moisture: <strong>${c.moisturePct}%</strong>` : ''}
+            • Entered: <strong>${escapeHtml(listedAt)}</strong>
           </div>
 
           <!-- 5-Image GridFS Gallery -->
@@ -311,7 +395,7 @@ async function loadAvailableListings() {
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#c0c9bf]/30">
             <input id="offer-input-${c._id}" type="number" min="1" placeholder="Your offer ₹/qtl" class="flex-1 px-3 py-2 rounded-xl border border-[#c0c9bf] text-xs" />
-            <button data-express-crop="${c._id}" class="btn-express-interest px-4 py-2 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold">
+            <button data-express-crop="${c._id}" class="btn-express-interest px-4 py-2 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold">
               Send Initial Offer
             </button>
           </div>
@@ -375,13 +459,13 @@ async function loadBuyerNegotiations() {
         const me = (n.participants || [])[0];
         const selected = n._id === bState.activeNegotiationId;
         return `
-          <button data-neg-id="${n._id}" class="buyer-neg-item w-full text-left p-3.5 rounded-2xl border transition ${selected ? 'border-[#4f46e5] bg-indigo-50/70' : 'border-[#c0c9bf]/40 bg-[#f3f4f0] hover:bg-[#edeef0]'}">
+          <button data-neg-id="${n._id}" class="buyer-neg-item w-full text-left p-3.5 rounded-2xl border transition ${selected ? 'border-[#116c4a] bg-emerald-50/70' : 'border-[#c0c9bf]/40 bg-[#f3f4f0] hover:bg-[#edeef0]'}">
             <div class="flex items-center justify-between text-xs font-extrabold text-[#012d1d]">
               <span>${escapeHtml(n.commodity)} (${n.quantityQtl} qtl)</span>
               <span class="px-2 py-0.5 rounded-full bg-white text-[10px]">${escapeHtml(n.status)}</span>
             </div>
             <p class="text-[11px] text-[#414942] mt-1">${escapeHtml(n.negotiationCode)} • Round ${n.currentRound}/${n.maxRounds}</p>
-            <p class="text-[11px] font-bold text-[#4f46e5] mt-1">Farmer Ask: ${formatINR(me?.latestCounterPerQtl || n.farmerExpectedPrice)}/qtl</p>
+            <p class="text-[11px] font-bold text-[#116c4a] mt-1">Farmer Ask: ${formatINR(me?.latestCounterPerQtl || n.farmerExpectedPrice)}/qtl</p>
           </button>
         `;
       })
@@ -545,7 +629,7 @@ async function loadBuyerDeals() {
               <button data-buyer-sched="${d._id}" class="btn-buyer-sched px-3.5 py-1.5 rounded-xl bg-[#012d1d] text-white font-bold">Update Pickup Date</button>
               ${
                 d.paymentStatus !== 'Payment_Completed'
-                  ? `<button data-buyer-pay="${d._id}" class="btn-buyer-pay px-3.5 py-1.5 rounded-xl bg-[#4f46e5] text-white font-bold">Record Sandbox Payment</button>`
+                  ? `<button data-buyer-pay="${d._id}" class="btn-buyer-pay px-3.5 py-1.5 rounded-xl bg-[#012d1d] text-white font-bold">Record Sandbox Payment</button>`
                   : ''
               }
             </div>
@@ -611,11 +695,11 @@ async function loadNotifications() {
     listEl.innerHTML = res.items
       .map(
         (n) => `
-        <div class="p-4 rounded-2xl border ${n.isRead ? 'bg-[#f3f4f0] border-[#c0c9bf]/40' : 'bg-indigo-50 border-indigo-200'} flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="p-4 rounded-2xl border ${n.isRead ? 'bg-[#f3f4f0] border-[#c0c9bf]/40' : 'bg-emerald-50 border-emerald-200'} flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <span class="font-extrabold text-[#012d1d]">${escapeHtml(n.title)}</span>
-              ${!n.isRead ? '<span class="px-2 py-0.5 rounded-full bg-[#4f46e5] text-white text-[10px] font-bold">New</span>' : ''}
+              ${!n.isRead ? '<span class="px-2 py-0.5 rounded-full bg-[#012d1d] text-white text-[10px] font-bold">New</span>' : ''}
             </div>
             <p class="text-[#414942]">${escapeHtml(n.message)}</p>
           </div>
@@ -1155,3 +1239,4 @@ function generateCustomBillPdf() {
 }
 
 document.addEventListener('DOMContentLoaded', initBuyerPortal);
+

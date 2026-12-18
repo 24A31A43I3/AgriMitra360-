@@ -102,7 +102,19 @@ function renderSettingsPage() {
                     saveState();
                     updateAvatarUI(compressed, AppState.profile.name);
                     if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
-                    showToast('Profile picture updated!', 'photo_camera');
+                    if (window.AgriMitraAPI && window.AgriMitraAPI.auth && window.AgriMitraAPI.auth.isLoggedIn()) {
+                        window.AgriMitraAPI.auth.updateProfile({ photoUrl: compressed })
+                            .then((res) => {
+                                if (res && res.success) {
+                                    showToast('Profile picture saved to database!', 'photo_camera');
+                                } else {
+                                    showToast((res && res.message) || 'Could not save photo to server', 'warning');
+                                }
+                            })
+                            .catch(() => showToast('Saved locally; server unreachable right now.', 'warning'));
+                    } else {
+                        showToast('Profile picture updated!', 'photo_camera');
+                    }
                 };
                 img.src = ev.target.result;
             };
@@ -116,6 +128,9 @@ function renderSettingsPage() {
             saveState();
             updateAvatarUI('', AppState.profile.name);
             if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
+            if (window.AgriMitraAPI && window.AgriMitraAPI.auth && window.AgriMitraAPI.auth.isLoggedIn()) {
+                window.AgriMitraAPI.auth.updateProfile({ photoUrl: '' }).catch(() => {});
+            }
             showToast('Profile picture removed', 'delete');
         };
     }
@@ -235,6 +250,7 @@ function renderSettingsPage() {
                         cropStage,
                         location: area,
                         language: chosenLang || AppState.currentLanguage,
+                        photoUrl: AppState.profile.photoUrl || '',
                     });
                 }
             } catch (_) {}
@@ -244,6 +260,19 @@ function renderSettingsPage() {
             }
 
             showToast('Farmer profile updated successfully!', 'check_circle');
+
+            const dialog = document.getElementById('settings-save-success-modal');
+            const dialogMsg = document.getElementById('settings-save-dialog-msg');
+            const dialogOk = document.getElementById('settings-save-dialog-ok');
+            if (dialog) {
+                if (dialogMsg) {
+                    dialogMsg.textContent = `${name}'s profile details and photo have been saved successfully.`;
+                }
+                dialog.classList.remove('hidden');
+                if (dialogOk) {
+                    dialogOk.onclick = () => dialog.classList.add('hidden');
+                }
+            }
         };
     }
 }

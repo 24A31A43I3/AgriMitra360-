@@ -355,6 +355,64 @@ function bindMarketplaceListenersOnce() {
     if (MarketState.listenersBound) return;
     MarketState.listenersBound = true;
 
+    const catBar = document.getElementById('mkt-categories-bar');
+    if (catBar && !catBar.dataset.scrollBound) {
+        catBar.dataset.scrollBound = 'true';
+        catBar.classList.add('cursor-grab');
+
+        // 1. Mouse wheel vertical -> horizontal scroll
+        catBar.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                catBar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
+        // 2. Click-and-drag horizontal scroll + cursor-edge gentle pan
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartScroll = 0;
+        let hasDragged = false;
+
+        catBar.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            hasDragged = false;
+            dragStartX = e.pageX - catBar.offsetLeft;
+            dragStartScroll = catBar.scrollLeft;
+            catBar.classList.add('cursor-grabbing');
+        });
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+            catBar.classList.remove('cursor-grabbing');
+        });
+        catBar.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                const x = e.pageX - catBar.offsetLeft;
+                const walk = (x - dragStartX) * 1.4;
+                if (Math.abs(walk) > 4) hasDragged = true;
+                catBar.scrollLeft = dragStartScroll - walk;
+                return;
+            }
+            // Pan smoothly when cursor moves across the left/right edges
+            const rect = catBar.getBoundingClientRect();
+            const maxScroll = catBar.scrollWidth - catBar.clientWidth;
+            if (maxScroll > 0) {
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                if (ratio < 0.2 || ratio > 0.8) {
+                    catBar.scrollLeft = ratio * maxScroll;
+                }
+            }
+        });
+        catBar.addEventListener('click', (e) => {
+            if (hasDragged) {
+                e.preventDefault();
+                e.stopPropagation();
+                hasDragged = false;
+            }
+        }, true);
+    }
+
     const searchInput = document.getElementById('mkt-search-input');
     const clearSearchBtn = document.getElementById('mkt-search-clear-btn');
     let searchTimer = null;
@@ -367,6 +425,15 @@ function bindMarketplaceListenersOnce() {
                 MarketState.page = 1;
                 loadMarketplaceCatalog();
             }, 300);
+        });
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(searchTimer);
+                MarketState.q = searchInput.value.trim();
+                MarketState.page = 1;
+                loadMarketplaceCatalog();
+            }
         });
     }
     if (clearSearchBtn && searchInput) {

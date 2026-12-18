@@ -1075,4 +1075,71 @@ html, body {
     }
 }
 
+/* ========================================== */
+/* ANIMATED OTP VERIFICATION EFFECTS */
+/* ========================================== */
+@keyframes otpDigitPop {
+    0% { transform: scale(0.92); }
+    55% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@keyframes otpShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+
+@keyframes otpOrbitSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes otpSweepBar {
+    0% { transform: translateX(-100%); width: 45%; }
+    50% { width: 65%; }
+    100% { transform: translateX(220%); width: 45%; }
+}
+
+@keyframes otpVerifiedPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    65% { transform: scale(1.18); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.otp-digit-pop {
+    animation: otpDigitPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color: #10a36a !important;
+}
+
+.otp-digit-verified {
+    border-color: #10a36a !important;
+    background-color: #dcf4e6 !important;
+    color: #0b6b43 !important;
+    animation: otpDigitPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.otp-digit-error {
+    border-color: #ba1a1a !important;
+    background-color: #ffdad6 !important;
+}
+
+.otp-shake {
+    animation: otpShake 0.42s ease-in-out;
+}
+
+.otp-orbit-ring {
+    animation: otpOrbitSpin 0.85s linear infinite;
+}
+
+.otp-sweep-bar {
+    animation: otpSweepBar 1.1s ease-in-out infinite;
+}
+
+.otp-verified-pop {
+    animation: otpVerifiedPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 

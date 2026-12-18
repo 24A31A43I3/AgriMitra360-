@@ -82,13 +82,6 @@
         <span>Settings</span>
       </button>
     </nav>
-
-    <div class="p-4 border-t border-[#c0c9bf]/30">
-      <button id="btn-sidebar-register-buyer" data-view="register-buyer" class="nav-item text-left leading-snug w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-xs font-bold transition">
-        <span class="material-symbols-outlined text-sm">person_add</span>
-        <span>Register as Buyer</span>
-      </button>
-    </div>
   </aside>
 
   <!-- Main Workspace -->
@@ -114,10 +107,6 @@
           <span class="material-symbols-outlined text-sm">add</span>
           <span>New Negotiation</span>
         </button>
-        <a href="/buyer/login" id="btn-top-buyer-portal" class="px-4 py-2 rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
-          <span class="material-symbols-outlined text-sm">store</span>
-          <span>Buyer</span>
-        </a>
       </div>
     </header>
 
@@ -239,8 +228,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Total Quantity (Quintals) *</label>
-              <input id="quantityQtl" type="number" min="1" step="0.5" required placeholder="e.g., 50" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+              <label id="quantity-label" class="block text-xs font-bold text-[#414942] mb-1">Total Quantity (Quintals) *</label>
+              <input id="quantityQtl" type="number" min="0.01" step="any" required placeholder="e.g., 50" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
             </div>
 
             <div>
@@ -263,13 +252,13 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Expected Price (₹/Quintal) *</label>
-              <input id="expectedPricePerQtl" type="number" min="1" required placeholder="e.g., 12800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+              <label id="expected-price-label" class="block text-xs font-bold text-[#414942] mb-1">Expected Price (₹/Quintal) *</label>
+              <input id="expectedPricePerQtl" type="number" min="1" step="any" required placeholder="e.g., 12800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Minimum Acceptable Price (₹/Quintal) *</label>
-              <input id="minAcceptablePricePerQtl" type="number" min="1" required placeholder="e.g., 11800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
+              <label id="min-price-label" class="block text-xs font-bold text-[#414942] mb-1">Minimum Acceptable Price (₹/Quintal) *</label>
+              <input id="minAcceptablePricePerQtl" type="number" min="1" step="any" required placeholder="e.g., 11800" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
             </div>
 
             <div>
@@ -468,161 +457,6 @@
           <div class="h-56">
             <canvas id="buyerComparisonChart"></canvas>
           </div>
-        </div>
-      </section>
-
-      <!-- VIEW 5B: REGISTER AS BUYER -->
-      <section id="view-register-buyer" class="view-panel hidden space-y-6">
-        <div class="bg-white rounded-3xl p-6 lg:p-8 border border-[#c0c9bf]/40 card-shadow">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-            <div>
-              <h3 class="text-xl font-extrabold text-[#012d1d]">Register as Buyer</h3>
-              <p class="text-xs text-[#414942]">Add a buyer profile to the MongoDB directory for crop matching and AI negotiations.</p>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-[#f3f4f0] text-[11px] font-bold text-[#012d1d]">
-              Database-Backed Buyer Directory
-            </span>
-          </div>
-
-          <form id="buyer-register-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Username * (for Buyer Portal login)</label>
-              <input id="buyerUsername" type="text" required minlength="3" placeholder="e.g., krishna_exports" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Password * (min 6 chars)</label>
-              <input id="buyerPassword" type="password" required minlength="6" placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Email ID *</label>
-              <input id="buyerEmail" type="email" required placeholder="e.g., buyer@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Mobile Number *</label>
-              <input id="buyerMobile" type="tel" required placeholder="e.g., 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Business / Buyer Name *</label>
-              <input id="buyerBusinessName" type="text" required placeholder="e.g., Krishna Agro Exports Pvt Ltd" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Buyer Category *</label>
-              <select id="buyerCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
-                <option value="Exporter">Exporter</option>
-                <option value="Wholesaler">Wholesaler</option>
-                <option value="Processor">Processor</option>
-                <option value="FPO">FPO</option>
-                <option value="Mandi Trader">Mandi Trader</option>
-                <option value="Retail Chain">Retail Chain</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">State *</label>
-              <select id="buyerState" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
-                <option value="">Select State</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">District *</label>
-              <input id="buyerDistrict" type="text" required placeholder="e.g., Guntur" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Business Address *</label>
-              <input id="buyerBusinessAddress" type="text" required placeholder="e.g., Plot 14, APMC Market Road" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Mandi / Hub Location *</label>
-              <input id="buyerLocation" type="text" required placeholder="e.g., Guntur Spice Market Yard" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Distance from Mandi (km)</label>
-              <input id="buyerDistanceKm" type="number" min="0" value="30" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Min Quantity (Quintals) *</label>
-              <input id="buyerMinQty" type="number" min="1" value="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Max Purchasing Capacity (Quintals) *</label>
-              <input id="buyerMaxCapacity" type="number" min="1" value="500" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Indicative Price (₹/Quintal) <span class="font-normal text-[10px]">(Optional — quoted per crop)</span></label>
-              <input id="buyerInitialOffer" type="number" min="1" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Indicative Max Budget (₹/Quintal) <span class="font-normal text-[10px]">(Optional)</span></label>
-              <input id="buyerMaxBudget" type="number" min="1" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#414942] mb-1">Payment Terms *</label>
-              <select id="buyerPaymentTerms" class="w-full px-3.5 py-2.5 rounded-xl border border-[#c0c9bf] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#116c4a]">
-                <option value="Instant UPI/RTGS">Instant UPI/RTGS</option>
-                <option value="Same Day Bank Transfer" selected>Same Day Bank Transfer</option>
-                <option value="24-Hour Escrow">24-Hour Escrow</option>
-                <option value="7-Day Credit">7-Day Credit</option>
-              </select>
-            </div>
-
-            <div class="flex flex-col justify-center gap-2 pt-2">
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#012d1d] cursor-pointer">
-                <input id="buyerTransportAvailable" type="checkbox" class="rounded border-[#c0c9bf] text-[#116c4a] focus:ring-[#116c4a]" />
-                <span>Provides Own Transportation</span>
-              </label>
-            </div>
-
-            <div class="md:col-span-2 lg:col-span-3">
-              <label class="block text-xs font-bold text-[#414942] mb-2">Required Crops * (select at least one)</label>
-              <div id="buyer-required-crops-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
-            </div>
-
-            <div class="md:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
-              <p id="buyer-register-error" class="text-xs font-bold text-[#ba1a1a]"></p>
-              <button type="submit" id="btn-register-buyer" class="px-6 py-3 rounded-xl bg-[#012d1d] hover:bg-[#1b4332] text-white text-sm font-bold flex items-center gap-2 transition shadow-md">
-                <span class="material-symbols-outlined text-lg">person_add</span>
-                <span>Register Buyer Profile</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Automatic Activation Countdown Banner -->
-          <div id="buyer-activation-banner" class="hidden mt-5 p-4 rounded-2xl border border-indigo-200 bg-indigo-50 space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-indigo-950">
-              <span id="buyer-activation-title">Activating Buyer Account...</span>
-              <span id="buyer-activation-countdown">15s</span>
-            </div>
-            <div class="w-full bg-white rounded-full h-2 overflow-hidden">
-              <div id="buyer-activation-bar" class="bg-[#4f46e5] h-2 transition-all" style="width: 15%"></div>
-            </div>
-            <p id="buyer-activation-msg" class="text-xs text-indigo-900">Your buyer account is being activated automatically in MongoDB.</p>
-          </div>
-        </div>
-
-        <!-- Registered Buyers Directory -->
-        <div class="bg-white rounded-3xl p-6 border border-[#c0c9bf]/40 card-shadow">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h4 class="font-bold text-[#012d1d]">Registered Buyers Directory</h4>
-              <p class="text-xs text-[#414942]">All active buyers stored in MongoDB (Demo and Registered accounts clearly labeled).</p>
-            </div>
-            <button id="btn-refresh-buyers" class="px-3 py-1.5 rounded-xl bg-[#f3f4f0] text-xs font-bold text-[#012d1d]">Refresh</button>
-          </div>
-          <div id="registered-buyers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </section>
 

@@ -6,6 +6,7 @@ async function loadAppPages() {
         'pages/onboarding-lang.html',
         'pages/onboarding-farm.html',
         'pages/onboarding-crops.html',
+        'pages/onboarding-pending.html',
         'pages/home.html',
         'pages/field.html',
         'pages/ai-doctor.html',
@@ -33,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error('Failed to load page partials:', err);
     }
 
+    window.AppState = AppState;
     initAppState();
     initVoiceEngine();
     initIoTEngine();
@@ -59,8 +61,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             localStorage.getItem('agrimitra_onboarding_completed') === 'true'
         );
         if (hasCompletedOnboarding) {
-            syncFieldsWithUserProfile();
-            navigateTo('home');
+            if (!AppState.fields || AppState.fields.length === 0) {
+                syncFieldsWithUserProfile();
+            }
+            const approval = (cachedUser && cachedUser.approvalStatus) || AppState.profile.approvalStatus || 'APPROVED';
+            if (approval === 'PENDING' || approval === 'REJECTED') {
+                navigateTo('onboarding-pending');
+            } else {
+                const validAppViews = ['home', 'field', 'ai', 'market', 'sell', 'settings'];
+                const hashView = window.location.hash ? window.location.hash.replace('#', '').trim() : '';
+                const savedView = localStorage.getItem('agrimitra_current_view') || '';
+                const initialView = validAppViews.includes(hashView)
+                    ? hashView
+                    : (validAppViews.includes(savedView) ? savedView : 'home');
+                navigateTo(initialView);
+            }
         } else {
             navigateTo('onboarding-farm');
         }
@@ -83,9 +98,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                 };
                 if (u.onboardingCompleted) {
                     localStorage.setItem('agrimitra_onboarding_completed', 'true');
-                    syncFieldsWithUserProfile();
+                    if (!AppState.fields || AppState.fields.length === 0) {
+                        syncFieldsWithUserProfile();
+                    }
                 }
+                const resolvedApproval = u.approvalStatus || (u.onboardingCompleted ? 'APPROVED' : 'PENDING');
+                AppState.profile.approvalStatus = resolvedApproval;
+                AppState.profile.rejectionReason = u.rejectionReason || '';
                 saveState();
+                if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
+                if (u.onboardingCompleted && (resolvedApproval === 'PENDING' || resolvedApproval === 'REJECTED')) {
+                    navigateTo('onboarding-pending');
+                } else if (u.onboardingCompleted && resolvedApproval === 'APPROVED' && AppState.currentView === 'onboarding-pending') {
+                    navigateTo('home');
+                }
+                if (AppState.currentView === 'settings' && typeof renderSettingsPage === 'function') renderSettingsPage();
+                if (AppState.currentView === 'home' && typeof renderHomeDashboard === 'function') renderHomeDashboard();
             }
         }).catch(() => {});
     } else {
@@ -113,6 +141,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.removeItem('agrimitra_onboarding_completed');
         localStorage.removeItem('agrimitra_profile');
         localStorage.removeItem('agrimitra_fields');
+        localStorage.removeItem('agrimitra_current_view');
+        if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname);
+        }
         stopSpeaking();
         closeLeftSidebar();
         window.location.href = '/';

@@ -482,8 +482,40 @@ function createControllers({ mlClient, envConfig }) {
         if (req.user?.isAuthenticated && req.user.role === 'farmer') {
           filter.farmerId = req.user.farmerId || req.user.id;
         }
-        const crops = await Crop.find(filter).sort({ createdAt: -1 }).limit(30).lean();
-        res.json({ success: true, data: crops });
+        const crops = await Crop.find(filter).sort({ createdAt: -1 }).limit(50).lean();
+        const cropIds = crops.map((c) => c._id);
+        let dealByCrop = {};
+        let activeNegByCrop = {};
+        if (cropIds.length > 0) {
+          const [deals, activeNegs] = await Promise.all([
+            Deal.find({ cropId: { $in: cropIds } }).sort({ createdAt: -1 }).lean(),
+            Negotiation.find({
+              cropId: { $in: cropIds },
+              status: { $in: ['Initialized', 'In_Progress'] },
+            })
+              .sort({ updatedAt: -1 })
+              .lean(),
+          ]);
+          deals.forEach((d) => {
+            const k = String(d.cropId);
+            if (!dealByCrop[k]) dealByCrop[k] = d;
+          });
+          activeNegs.forEach((n) => {
+            const k = String(n.cropId);
+            if (!activeNegByCrop[k]) activeNegByCrop[k] = String(n._id);
+          });
+        }
+        const enriched = crops.map((c) => {
+          const deal = dealByCrop[String(c._id)] || null;
+          const isSold = c.status === 'Sold' || Boolean(deal);
+          return {
+            ...c,
+            status: isSold ? 'Sold' : c.status,
+            soldDeal: deal,
+            activeNegotiationId: isSold ? null : (activeNegByCrop[String(c._id)] || null),
+          };
+        });
+        res.json({ success: true, data: enriched });
       } catch (err) {
         next(err);
       }
@@ -816,7 +848,7 @@ function createControllers({ mlClient, envConfig }) {
 
         if (buyer.accountStatus === 'PENDING_ACTIVATION') {
           throw new AppError(
-            'Your buyer account is being activated. Please wait a few seconds.',
+            'Your buyer account is waiting for Admin approval. Please wait until an administrator approves your account.',
             403,
             'BUYER_PENDING_ACTIVATION'
           );

@@ -2,11 +2,12 @@
             <!-- ================================================================= -->
             <section id="view-onboarding-auth" class="app-view auth-center-wrapper">
                 <div class="w-full max-w-md mx-auto space-y-6">
-                    <!-- Step Progress Indicator -->
-                    <div class="flex items-center gap-2 mb-6">
-                        <div class="h-2 flex-1 rounded-full bg-primary"></div>
-                        <div class="h-2 flex-1 rounded-full bg-surface-variant"></div>
-                        <div class="h-2 flex-1 rounded-full bg-surface-variant"></div>
+                    <!-- Language Switcher on Login Portal -->
+                    <div class="flex items-center justify-center gap-2 bg-surface-container-lowest p-1.5 rounded-full border border-surface-container-high shadow-xs w-fit mx-auto">
+                        <span class="material-symbols-outlined text-[16px] text-secondary ml-2">translate</span>
+                        <button type="button" data-auth-lang="en" onclick="if (typeof setLanguage === 'function') setLanguage('en')" class="auth-lang-btn px-3 py-1 rounded-full text-xs font-bold bg-primary text-on-primary transition-colors">English</button>
+                        <button type="button" data-auth-lang="te" onclick="if (typeof setLanguage === 'function') setLanguage('te')" class="auth-lang-btn px-3 py-1 rounded-full text-xs font-bold text-on-surface-variant hover:text-primary transition-colors">తెలుగు</button>
+                        <button type="button" data-auth-lang="hi" onclick="if (typeof setLanguage === 'function') setLanguage('hi')" class="auth-lang-btn px-3 py-1 rounded-full text-xs font-bold text-on-surface-variant hover:text-primary transition-colors">हिंदी</button>
                     </div>
 
                     <!-- Step 2A: Phone Number Entry -->
@@ -20,7 +21,7 @@
                         </div>
 
                         <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 card-shadow space-y-5 border border-surface-container-high">
-                            <label class="block text-xs uppercase tracking-wider text-on-surface-variant font-bold">Mobile Number</label>
+                            <label class="block text-xs uppercase tracking-wider text-on-surface-variant font-bold" data-i18n="mobileNumberLabel">Mobile Number</label>
                             <div class="flex items-center gap-3 border-2 border-secondary/40 focus-within:border-secondary rounded-2xl px-4 py-3.5 bg-surface transition-colors">
                                 <span class="text-primary text-lg font-bold shrink-0 whitespace-nowrap">🇮🇳 +91</span>
                                 <input id="mobile-number-input" type="tel" maxlength="10" placeholder="Enter 10-digit mobile number" data-i18n-placeholder="phonePlaceholder" class="w-full min-w-0 bg-transparent text-lg text-primary border-none focus:ring-0 outline-none font-bold tracking-wide"/>
@@ -33,7 +34,7 @@
                         </div>
 
                         <div class="text-center">
-                            <a href="/" class="text-xs text-on-surface-variant hover:text-primary font-semibold inline-block">← Back to Landing Page</a>
+                            <a href="/" class="text-xs text-on-surface-variant hover:text-primary font-semibold inline-block" data-i18n="backToLanding">← Back to Landing Page</a>
                         </div>
                     </div>
 
@@ -45,7 +46,7 @@
                             </div>
                             <h1 class="text-2xl sm:text-3xl font-extrabold text-primary mb-1.5" data-i18n="verifyNumber">Verify OTP</h1>
                             <p class="text-sm text-on-surface-variant">
-                                OTP sent to <span id="otp-sent-phone-display" class="font-bold text-primary">+91 ...</span>
+                                <span data-i18n="otpSentTo">OTP sent to</span> <span id="otp-sent-phone-display" class="font-bold text-primary">+91 ...</span>
                             </p>
                         </div>
 
@@ -60,16 +61,30 @@
                             </div>
 
                             <div class="flex flex-col items-center gap-1.5">
-                                <p class="text-sm text-on-surface-variant">Didn't receive the SMS? (India DLT / Trial)</p>
+                                <p class="text-sm text-on-surface-variant" data-i18n="didntReceiveSms">Didn't receive the SMS? (India DLT / Trial)</p>
                                 <div class="flex items-center gap-3 flex-wrap justify-center">
                                     <button id="otp-resend-btn" class="text-secondary text-sm hover:underline font-bold disabled:opacity-50" disabled data-i18n="resendOtp">Resend OTP</button>
                                     <span class="text-outline/50">•</span>
                                     <button id="otp-voice-call-btn" type="button" class="text-primary text-sm hover:underline font-bold flex items-center gap-1">
                                         <span class="material-symbols-outlined text-[15px]">call</span>
-                                        <span>Call Me with OTP</span>
+                                        <span data-i18n="callMeWithOtp">Call Me with OTP</span>
                                     </button>
                                 </div>
                                 <span id="otp-timer-display" class="text-xs text-outline mt-0.5 font-mono">00:30</span>
+                            </div>
+
+                            <!-- Animated OTP Verification Status -->
+                            <div id="otp-anim-status" class="hidden rounded-2xl p-3.5 bg-secondary-container/35 border border-secondary/30 flex items-center justify-center gap-3 transition-all">
+                                <div id="otp-anim-ring" class="relative w-9 h-9 flex items-center justify-center shrink-0">
+                                    <span class="otp-orbit-ring absolute inset-0 rounded-full border-2 border-secondary/30 border-t-secondary"></span>
+                                    <span id="otp-anim-icon" class="material-symbols-outlined text-[20px] text-secondary">verified_user</span>
+                                </div>
+                                <div class="text-left">
+                                    <p id="otp-anim-title" class="text-xs font-extrabold text-primary">Verifying OTP...</p>
+                                    <div class="w-36 h-1.5 bg-surface-variant rounded-full overflow-hidden mt-1">
+                                        <div id="otp-anim-bar" class="h-full bg-secondary rounded-full otp-sweep-bar"></div>
+                                    </div>
+                                </div>
                             </div>
 
                             <button id="verify-otp-btn" class="w-full bg-primary hover:bg-primary-container text-on-primary font-bold py-4 rounded-full shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
